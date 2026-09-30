@@ -101,7 +101,10 @@ nav.principale a.devis:hover{transform:translateY(-2px);letter-spacing:normal;
 .interlocuteur .wrap{position:relative;z-index:1}
 .duo{display:grid;grid-template-columns:190px 1fr;gap:26px 34px;align-items:start;position:relative}
 .duo .portrait{justify-self:start;padding-top:2px}
-.duo .portrait img{max-width:150px;display:block;filter:drop-shadow(0 10px 24px rgba(20,50,75,.25))}
+.duo .portrait img{max-width:150px;display:block;margin:0 auto;filter:drop-shadow(0 10px 24px rgba(20,50,75,.25))}
+/* legende sous le portrait : nom + titre (decision Sebastien 30/09/2026) */
+.duo .portrait .titre{max-width:170px;margin:12px auto 0;text-align:center;font-size:.85rem;line-height:1.35;color:var(--gris)}
+.duo .portrait .titre b{display:block;font-size:.95rem;color:var(--bleu-fonce);margin-bottom:2px}
 .duo .contenu{grid-column:2;grid-row:1}
 /* photo de chantier : calee en bas a droite, son bas aligne sur la derniere etape */
 .duo .chantier{position:absolute;right:0;bottom:0}
@@ -112,7 +115,8 @@ nav.principale a.devis:hover{transform:translateY(-2px);letter-spacing:normal;
   .duo .chantier{position:static;justify-self:center}
   .duo .contenu ol.etapes{padding-right:0}
   .duo .portrait{justify-self:center}
-  .duo .portrait img{max-width:132px}.duo .chantier img{max-width:200px}}
+  .duo .portrait img{max-width:132px}.duo .portrait .titre{max-width:240px}
+  .duo .chantier img{max-width:200px}}
 
 /* lien pose sur un fond bleu sombre : blanc souligne d'or, sinon invisible */
 .lien-clair{color:#fff;font-weight:600;text-decoration:underline;
