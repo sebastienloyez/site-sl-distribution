@@ -580,6 +580,10 @@ source{display:none}
 .paroles blockquote::before{content:"“";color:var(--accent);font-size:30px;
                             line-height:0;vertical-align:-8px;margin-right:4px}
 .paroles figcaption{margin-top:12px;font-size:14px;color:var(--gris)}
+/* avis Google : la note en une ligne, sans etoiles jaunes, et le lien vers la source */
+.temoignages .note-google{margin:-4px 0 22px;font-size:16px;color:var(--gris)}
+.temoignages .note-google b{color:var(--texte);font-size:18px}
+.temoignages .note-google a{white-space:nowrap}
 
 /* liens vers les pages de commune, sous la carte. Une ligne de texte, pas un
    menu : c'est d'abord la pour que Google trouve les pages de secteur. */
