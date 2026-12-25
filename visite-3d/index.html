@@ -71,10 +71,14 @@ body.maquette #mini,body.plan #mini,body.fiche #mini{visibility:hidden}
 #entrer span{position:relative}
 #entrer::before{content:"";position:absolute;inset:0;background:var(--or);transform-origin:left;transform:scaleX(var(--p,0));transition:transform .2s}
 #entrer.pret{color:var(--nuit)}
-#accueil small a{color:inherit;display:inline-block;padding:12px 0}
 #accueil small{font-size:13px;opacity:.85;margin-top:18px;font-weight:400}
+#retour{left:calc(14px + var(--g));top:calc(14px + var(--h));height:52px;width:190px;align-items:center;gap:11px;padding:0 16px;color:var(--clair);text-decoration:none}
+#retour:hover{background:var(--nuit)}
+#gestes{top:calc(76px + var(--h))}
 @media(max-width:760px){
- #vues button{padding:0 14px}
+ #retour{left:10px;width:52px;padding:0;justify-content:center}#retour span{display:none}
+ #vues{left:auto;right:10px;transform:none}
+ #vues button{padding:0 clamp(8px,3.6vw,14px)}
  #gestes{top:calc(74px + var(--h));left:10px;right:10px;width:auto;flex-direction:row}
  #gestes button{flex:1 1 auto;justify-content:center;font-size:15px;padding:0 6px}
  #gestes i{display:none}
@@ -102,7 +106,9 @@ body.maquette #mini,body.plan #mini,body.fiche #mini{visibility:hidden}
 <div id="aide" class="non" role="status"></div>
 <div id="manche" aria-hidden="true"><b></b></div>
 <section id="fiche" aria-label="Fiche de la menuiserie"><button id="fermer" aria-label="Fermer la fiche"><svg width="18" height="18" viewBox="0 0 18 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 3l12 12M15 3L3 15"/></svg></button><h2 id="f_t"></h2><div id="f_c"></div></section>
-<main id="accueil"><h1>Entrez, tout s’ouvre</h1><p>Promenez-vous dans la maison, ouvrez chaque menuiserie et touchez les points dorés pour voir ce qui est possible.</p><button id="entrer" disabled><span id="e_t">Chargement 0 %</span></button><small>Fabrication et pose : Fourtech+ &nbsp;·&nbsp; <a href="../">Retour au site</a></small></main>
+<main id="accueil"><h1>Entrez, tout s’ouvre</h1><p>Promenez-vous dans la maison, ouvrez chaque menuiserie et touchez les points dorés pour voir ce qui est possible.</p><button id="entrer" disabled><span id="e_t">Chargement 0 %</span></button><small>Fabrication et pose : Fourtech+</small></main>
+<a class="barre" id="retour" href="../" aria-label="Retour au site"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 9H3M8 4L3 9l5 5"/></svg><span>Retour au site</span></a>
+<script>document.getElementById('retour').onclick = e => { if (document.referrer.startsWith(location.origin + '/') && history.length > 1) { e.preventDefault(); history.back(); } };</script>
 <script type="module">
 {
 const $ = i => document.getElementById(i), DOUX = matchMedia('(prefers-reduced-motion:reduce)').matches, TEL = matchMedia('(pointer:coarse)').matches || innerWidth < 760;
@@ -301,6 +307,19 @@ let vue = 'marche', route = [], but = null, fiche = null, bul = null, dernier = 
 const O = { x: 8, y: 12.4, z: 1.47, l: Math.PI, t: -.03 }, touches = new Set(), man = { x: 0, y: 0 }, orb = { l: -.55, h: .82, r: 1 }, vit = { x: 0, y: 0 };
 const LIEUX = [['Entrée', 8, 11.9, Math.PI, -.04], ['Salon', 4.3, 4.35, 3.75, -.08], ['Repas', 6.2, 4.6, 3.0, -.08], ['Cuisine', 3.9, 6.9, -.9, -.06], ['Bains', 5.75, 6.4, -.12, -.08], ['Chambre', 13.35, 7.8, 3.72, -.13], ['Terrasse', 10.2, .9, .45, -.03], ['Jardin', 10.2, -9.4, -.55, .02]];
 const angle = d => Math.atan2(Math.sin(d), Math.cos(d));
+// on s'arrête à bonne distance d'une baie, jamais le nez dessus (Seb, 25/12/2026)
+const BAIES = Object.keys(P).filter(k => k !== 'entree'), face = (k, x, y) => { const q = N[k].g.worldToLocal(V3(x, y, 0)); q.x -= P[k].mil.x; return q; };
+// premier clic : la place libre la plus proche, avec du recul et sans contourner un meuble ; si on y est déjà, on s'approche à 1 m
+function recule(p) {
+  const F = BAIES.map(k => [k, Math.abs(face(k, O.x, O.y).y), Math.sign(face(k, O.x, O.y).y), Math.min(2.2, 1.2 + P[k].demi * .5)]);
+  for (const pres of [false, true]) {
+    const assez = (x, y) => F.every(([k, A, s, D]) => { const b = face(k, x, y), B = b.y * s; return !s || Math.abs(b.x) > P[k].demi + .4 || face(k, p.x, p.y).y * s <= 0 || B >= Math.min(A, pres ? 1 : D) - .02; });
+    let m = 9e9, r = null; for (let i = -32; i <= 32; i++) for (let j = -32; j <= 32; j++) { const x = p.x + i * .1, y = p.y + j * .1, d = Math.hypot(i, j) * .1 + .35 * Math.hypot(x - O.x, y - O.y); if (d < m && solZ(x, y) === solZ(p.x, p.y) && libre(x, y) && assez(x, y)) { m = d; r = { x, y }; } }
+    if (r && Math.hypot(r.x - O.x, r.y - O.y) > .6) return r;
+  }
+  return p;
+}
+const colle = (x, y) => BAIES.some(k => { if (passe(SEUILS.find(s => s.k === k))) return false; const a = face(k, O.x, O.y), b = face(k, x, y); return a.y * b.y > 0 && Math.abs(b.y) < 1 && Math.abs(b.y) < Math.abs(a.y) - 1e-6 && Math.abs(b.x) < P[k].demi + .1; });
 function va(x, y, l, t) { route = chemin(O, { x, y }); but = l === undefined ? null : { l, t }; reveil(); }
 function poser() {
   if (vue === 'marche') { cam.fov = innerWidth < innerHeight ? 78 : 64; cam.position.set(O.x, O.y, O.z); cam.up.set(0, 0, 1); const c = Math.cos(O.t); cam.lookAt(O.x + Math.sin(O.l) * c, O.y + Math.cos(O.l) * c, O.z + Math.sin(O.t)); }
@@ -356,7 +375,15 @@ for (const [k, p] of Object.entries(P)) {
     const a = poi ? poi.g.position.clone() : par.worldToLocal(w.clone()), b = el('button', { onclick: e => { if (i < 0) { montrer(k); approcher(k); } else bulle(bul === q && e.pointerType !== 'mouse' ? null : q); }, onpointerenter: e => { if (i >= 0 && e.pointerType === 'mouse') bulle(q); } }), q = { k, i, par, a, b, r, w: V3(0, 0, 0), poi: !!poi }; b.setAttribute('aria-label', (i < 0 ? 'Voir ' : p.nom + ' : ') + t); if (i < 0) { b.className = 'loin'; b.append(el('span', { textContent: t })); } b.style.visibility = 'hidden'; $('points').append(b); PTS.push(q); };
   add(-1, p.nom.split(',')[0].replace('Fenêtre ', '').replace('Porte d’entrée Genesis 75', 'Porte d’entrée'), 0, .62); p.pts.forEach((q, i) => add(i, q[0], q[2], q[3], q[4]));
 }
-function approcher(k) { if (vue !== 'marche') choisir('marche'); const c = BOITE[k].getCenter(V3(0, 0, 0)), r = N[k].g, l = r.worldToLocal(V3(O.x, O.y, 0)), d = Math.min(3.1, 1.5 + P[k].demi), s = Math.sign(l.y) || -1; for (const e of [d, d * .75, d * .55, 1.1]) { const q = r.localToWorld(V3(P[k].mil.x, s * e, 0)); if (libre(q.x, q.y)) { va(q.x, q.y, Math.atan2(c.x - q.x, c.y - q.y), -.1); return; } } but = { l: Math.atan2(c.x - O.x, c.y - O.y), t: -.05 }; reveil(); }
+function approcher(k) { if (vue !== 'marche') choisir('marche'); const c = BOITE[k].getCenter(V3(0, 0, 0)), r = N[k].g, l = r.worldToLocal(V3(O.x, O.y, 0)), d = Math.min(3.1, 1.5 + P[k].demi), s = Math.sign(l.y) || -1;
+  const R0 = r.localToWorld(V3(P[k].mil.x, s * .9, 0)), D0 = Math.min(2.2, 1.2 + P[k].demi * .5); let m = 9e9, w = null;      // la meilleure place avec du recul, même derrière une table
+  for (let e = D0; e < 4.5; e += .1) for (let u = -P[k].demi - .8; u <= P[k].demi + .8; u += .1) {
+    const q = r.localToWorld(V3(P[k].mil.x + u, s * e, 0)), co = Math.abs(e - d) + .8 * Math.abs(u) + .1 * Math.hypot(q.x - O.x, q.y - O.y); if (co >= m || solZ(q.x, q.y) !== solZ(R0.x, R0.y) || !libre(q.x, q.y)) continue;
+    const o = V3(q.x, q.y, 1.5), v = V3(c.x, c.y, 1.5).sub(o), n = v.length(); ray.set(o, v.normalize()); ray.far = n - .3; const mur = ray.intersectObjects(OCC, false).length; ray.far = Infinity; if (mur) continue;
+    m = co; w = q;
+  }
+  if (w) { va(w.x, w.y, Math.atan2(c.x - w.x, c.y - w.y), -.1); return; }
+  for (const e of [d, d * .75, d * .55, 1.1]) { const q = r.localToWorld(V3(P[k].mil.x, s * e, 0)); if (libre(q.x, q.y)) { va(q.x, q.y, Math.atan2(c.x - q.x, c.y - q.y), -.1); return; } } but = { l: Math.atan2(c.x - O.x, c.y - O.y), t: -.05 }; reveil(); }
 function proche() { if (fiche && P[fiche]) return fiche; let m = 3.4, r = null; for (const k of Object.keys(P)) { const c = BOITE[k].getCenter(V3(0, 0, 0)), d = Math.hypot(c.x - O.x, c.y - O.y) - P[k].demi * .5; if (d < m && Math.cos(Math.atan2(c.x - O.x, c.y - O.y) - O.l) > .45) { m = d; r = k; } } return r; }
 let tVis = 0, entre = false;
 function points(t) {
@@ -386,7 +413,7 @@ function touche(x, y) {
   if (bul) bulle(null);
   const r = vise(x, y); if (!r) return;
   if (r.int !== undefined) { PI_[r.int].c = 1; reveil(); return; }
-  if (r.k === 'sol') { if (vue !== 'marche') { if (libre(r.p.x, r.p.y)) { O.x = r.p.x; O.y = r.p.y; O.t = -.05; O.z = 1.58 + solZ(O.x, O.y); choisir('marche'); } } else { if (fiche) montrer(null); va(r.p.x, r.p.y); } return; }
+  if (r.k === 'sol') { if (vue !== 'marche') { if (libre(r.p.x, r.p.y)) { O.x = r.p.x; O.y = r.p.y; O.t = -.05; O.z = 1.58 + solZ(O.x, O.y); choisir('marche'); } } else { if (fiche) montrer(null); const q = recule(r.p); va(q.x, q.y); } return; }
   if (vue !== 'marche') { mode(r.k, P[r.k].c ? 0 : 1); montrer(r.k); return; }
   if (Math.hypot(...BOITE[r.k].getCenter(V3(0, 0, 0)).sub(cam.position).toArray()) > 6.5) { montrer(r.k); approcher(r.k); return; }
   mode(r.k, P[r.k].c ? 0 : 1); montrer(r.k);
@@ -446,7 +473,7 @@ function tour(t) {
       if (route.length && !s) { const q = angle((but && route.length < 2 && d < 1.6 ? but.l : d > .5 ? Math.atan2(p.x - O.x, p.y - O.y) : O.l) - O.l); if (but || route.length > 1) O.l = angle(O.l + q * Math.min(1, dt * 3)); }
     } else if (but) { const q = angle(but.l - O.l), r = but.t - O.t; O.l = angle(O.l + q * Math.min(1, dt * 4)); O.t += r * Math.min(1, dt * 4); encore = 12; if (Math.abs(q) < .004 && Math.abs(r) < .004) but = null; }
     const kk = Math.min(1, dt * 9); vit.x += (vx - vit.x) * kk; vit.y += (vy - vit.y) * kk;
-    if (Math.abs(vit.x) + Math.abs(vit.y) > .004) { encore = 12; const x = O.x + vit.x * dt, y = O.y + vit.y * dt; if (!libre(O.x, O.y) || libre(x, y) || route.length) { O.x = x; O.y = y; } else if (libre(x, O.y)) O.x = x; else if (libre(O.x, y)) O.y = y; else { const s = devant({ x: O.x + vit.x * .3, y: O.y + vit.y * .3 }); if (s?.k && t - (s.dit || 0) > 6000) { s.dit = t; dire('Touchez la menuiserie pour l’ouvrir'); } } }
+    if (Math.abs(vit.x) + Math.abs(vit.y) > .004) { encore = 12; const x = O.x + vit.x * dt, y = O.y + vit.y * dt; const ok = (x, y) => libre(x, y) && !colle(x, y); if (!libre(O.x, O.y) || route.length || ok(x, y)) { O.x = x; O.y = y; } else { if (ok(x, O.y)) O.x = x; else if (ok(O.x, y)) O.y = y; const s = devant({ x: O.x + vit.x * .75, y: O.y + vit.y * .75 }); if (s?.k && t - (s.dit || 0) > 6000) { s.dit = t; dire('Touchez la menuiserie pour l’ouvrir'); } } }
     const z = 1.58 + solZ(O.x, O.y); if (Math.abs(z - O.z) > .001) { O.z += (z - O.z) * Math.min(1, dt * 8); encore = 12; }
   }
   poser(); R.render(S, cam); mini(); points(t); if (encore-- > 0) requestAnimationFrame(tour); else pas = 0;
@@ -455,7 +482,7 @@ for (const k of Object.keys(P)) { P[k].ext0 = P[k].ext; P[k].int0 = P[k].int; te
 choisir('marche', true); presse(); taille(); anime(0); R.compile(S, cam); poser(); R.render(S, cam);
 $('entrer').disabled = false; $('entrer').classList.add('pret'); $('entrer').style.setProperty('--p', 1); $('e_t').textContent = 'Entrer';
 $('entrer').onclick = () => { entre = true; $('accueil').classList.add('non'); O.z = 1.465; reveil(); c.focus({ preventScroll: true }); setTimeout(() => dire(TEL ? 'Glissez pour regarder, touchez le sol pour avancer, touchez la porte pour l’ouvrir' : 'Glissez pour regarder, cliquez le sol pour avancer, cliquez la porte pour l’ouvrir', 7000), 700); };
-self.VISITE = { O, P, VOL, PI_, orb, poser, reveil, choisir, va, R, S, cam, tour, libre, N, M, TX, maille, montrer, mode, passerSoir, changerPorte, SEUILS, BOITE };
+self.VISITE = { O, P, VOL, PI_, orb, poser, reveil, choisir, va, R, S, cam, tour, libre, N, M, TX, maille, montrer, mode, passerSoir, changerPorte, SEUILS, BOITE, touche, recule };
 }
 </script>
 <script data-goatcounter="https://sl-distribution.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
