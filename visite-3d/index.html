@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Visite 3D d’une maison et de ses menuiseries | Sébastien Loyez</title>
+<meta name="description" content="Visitez une maison en 3D et ouvrez ses menuiseries : porte d’entrée, fenêtres, baies coulissantes, porte repliable et volets. De jour comme le soir.">
+<link rel="canonical" href="https://www.sl-distribution.fr/visite-3d/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Visitez une maison, ouvrez tout">
+<meta property="og:description" content="Visitez une maison en 3D et ouvrez ses menuiseries : porte d’entrée, fenêtres, baies coulissantes, porte repliable et volets. De jour comme le soir.">
+<meta property="og:image" content="https://www.sl-distribution.fr/visite-3d/affiche.jpg">
+<meta property="og:url" content="https://www.sl-distribution.fr/visite-3d/">
+<meta property="og:locale" content="fr_FR">
+<link rel="icon" type="image/png" href="../photos/avatar.png">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob: https://sl-distribution.goatcounter.com; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' https://gc.zgo.at; connect-src 'self' https://sl-distribution.goatcounter.com; base-uri 'self'; object-src 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<style>
+@font-face{font-family:"Hanken Grotesk";src:url(../police/hanken-grotesk.woff2) format("woff2");font-weight:100 900;font-display:swap}
+:root{--nuit:#15262e;--clair:#fbf6ec;--or:#e3bd72;--voile:rgba(21,38,46,.78);--h:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px);--g:env(safe-area-inset-left,0px);--d:env(safe-area-inset-right,0px)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--nuit);color:var(--clair);font:500 16px/1.4 "Hanken Grotesk","Segoe UI",Arial,sans-serif;overscroll-behavior:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-height:44px}
+button:focus-visible,a:focus-visible{outline:2px solid var(--or);outline-offset:2px}
+#vue{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;outline:0}
+#vue.prise{cursor:grabbing}#vue.main{cursor:pointer}
+#fondu{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;opacity:0}
+.barre{position:fixed;display:flex;background:var(--voile);border-radius:14px;padding:4px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.barre button{border-radius:10px;padding:0 15px;white-space:nowrap;flex:none}
+.barre button[aria-pressed=true]{background:var(--clair);color:var(--nuit)}
+#vues{top:calc(14px + var(--h));left:50%;transform:translateX(-50%)}
+#lieux{bottom:calc(16px + var(--b));left:50%;transform:translateX(-50%);max-width:calc(100% - 24px);overflow-x:auto;scrollbar-width:none}
+#lieux::-webkit-scrollbar{display:none}
+#gestes{left:calc(14px + var(--g));top:calc(14px + var(--h));flex-direction:column;gap:2px;width:190px}
+#gestes button{display:flex;align-items:center;gap:10px;padding:0 10px;text-align:left}
+i.b{flex:none;width:36px;height:20px;border-radius:10px;background:rgba(251,246,236,.25);position:relative;transition:background .2s}
+i.b::after{content:"";position:absolute;left:3px;top:3px;width:14px;height:14px;border-radius:50%;background:var(--clair);transition:transform .2s}
+#gestes button[aria-pressed=true]{background:none;color:inherit}
+[aria-pressed=true]>i.b{background:var(--or)}[aria-pressed=true]>i.b::after{transform:translateX(16px)}
+#mini{position:fixed;right:calc(14px + var(--d));top:calc(14px + var(--h));width:188px;height:158px;background:var(--voile);border-radius:14px;pointer-events:none}
+body.maquette #mini,body.plan #mini,body.fiche #mini{visibility:hidden}
+#aide{position:fixed;left:50%;bottom:calc(84px + var(--b));transform:translateX(-50%);max-width:calc(100% - 32px);background:var(--voile);border-radius:12px;padding:8px 14px;text-align:center;transition:opacity .4s;pointer-events:none}
+#aide.non{opacity:0}
+#manche{position:fixed;left:calc(18px + var(--g));bottom:calc(82px + var(--b));width:104px;height:104px;border-radius:50%;background:rgba(21,38,46,.45);border:1.5px solid rgba(251,246,236,.45);touch-action:none;display:none}
+#manche b{position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px;border-radius:50%;background:var(--clair);opacity:.9}
+#points{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+#points button{position:absolute;left:0;top:0;width:44px;height:44px;margin:-22px;padding:0;pointer-events:auto;display:grid;place-items:center;transition:opacity .2s}
+#points button::before{content:"";width:16px;height:16px;border-radius:50%;background:var(--or);border:2.5px solid var(--clair);box-shadow:0 1px 6px rgba(10,20,26,.5);transition:transform .2s}
+#points button.vu::before{background:var(--clair);border-color:var(--or)}
+#points button.la::before{transform:scale(1.5)}
+#points button.loin::before{width:11px;height:11px;border-width:2px}
+#points button span{position:absolute;top:36px;left:50%;transform:translateX(-50%);background:var(--voile);border-radius:8px;padding:1px 9px;font-size:14px;white-space:nowrap}
+#fiche{position:fixed;right:calc(14px + var(--d));top:calc(14px + var(--h));width:264px;scrollbar-width:thin;max-height:calc(100% - 100px - var(--h) - var(--b));overflow-y:auto;background:var(--clair);color:var(--nuit);border-radius:14px;padding:11px 13px 12px;transform:translateX(calc(100% + 40px));visibility:hidden;transition:transform .35s cubic-bezier(.2,.8,.3,1),visibility 0s .35s}
+#fiche.la{transform:none;visibility:visible;transition-delay:0s}
+#fiche h2{margin:0 30px 3px 0;font-size:16px;line-height:1.2;font-weight:600}
+#fiche p{margin:0 0 9px;font-size:14px;line-height:1.35;font-weight:400}
+#fiche a{color:inherit;font-weight:600;display:block;padding:4px 0}
+#fermer{position:absolute;right:0;top:0;width:44px;height:44px;display:grid;place-items:center}
+.rang{display:flex;flex-wrap:wrap;gap:6px}
+.rang button{border-radius:9px;background:rgba(21,38,46,.09);padding:0 10px;font-size:14px;min-height:36px}
+.rang button[aria-pressed=true]{background:var(--or);color:var(--nuit)}
+#fiche .pot::before{content:"";display:inline-block;width:14px;height:14px;margin:0 6px -2px 0;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1px rgba(21,38,46,.35)}
+#fiche small{display:block;margin-top:7px;font-size:12.5px}
+#bulle{position:absolute;left:0;top:0;width:max-content;max-width:212px;background:var(--clair);color:var(--nuit);border-radius:10px;padding:6px 10px 7px;font-size:13.5px;line-height:1.3;font-weight:400;box-shadow:0 2px 10px rgba(10,20,26,.35);visibility:hidden}
+#bulle b{display:block;font-weight:600}
+#accueil{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:0 max(24px,6vw) calc(9vh + var(--b));background:linear-gradient(rgba(21,38,46,.12),rgba(21,38,46,.86)),url(affiche.jpg) center/cover var(--nuit);transition:opacity .7s,visibility 0s .7s}
+#accueil.non{opacity:0;visibility:hidden}
+#accueil h1{margin:0 0 10px;font-size:clamp(34px,6vw,52px);line-height:1.05;font-weight:600;max-width:15ch}
+#accueil p{margin:0 0 22px;max-width:46ch;font-weight:400;font-size:17px}
+#entrer{align-self:flex-start;position:relative;overflow:hidden;min-width:220px;min-height:52px;border-radius:14px;background:rgba(251,246,236,.22);font-weight:600;padding:0 26px}
+#entrer span{position:relative}
+#entrer::before{content:"";position:absolute;inset:0;background:var(--or);transform-origin:left;transform:scaleX(var(--p,0));transition:transform .2s}
+#entrer.pret{color:var(--nuit)}
+#accueil small a{color:inherit;display:inline-block;padding:12px 0}
+#accueil small{font-size:13px;opacity:.85;margin-top:18px;font-weight:400}
+@media(max-width:760px){
+ #vues button{padding:0 14px}
+ #gestes{top:calc(74px + var(--h));left:10px;right:10px;width:auto;flex-direction:row}
+ #gestes button{flex:1 1 auto;justify-content:center;font-size:15px;padding:0 6px}
+ #gestes i{display:none}
+ #gestes button[aria-pressed=true]{background:var(--or);color:var(--nuit)}
+ #mini{width:126px;height:106px;right:10px;top:calc(136px + var(--h))}
+ #aide{left:12px;right:12px;transform:none;max-width:none;bottom:calc(200px + var(--b))}
+ #fiche{left:8px;right:8px;top:auto;bottom:calc(8px + var(--b));width:auto;max-height:46%;padding:11px 13px 12px;transform:translateY(calc(100% + 40px))}
+ body.fiche #gestes,body.fiche #manche,body.fiche #lieux,body.fiche #aide{visibility:hidden}
+ #lieux{left:12px;right:12px;transform:none;max-width:none}
+ #lieux button{padding:0 13px}
+}
+@media(max-height:480px){#mini{display:none}#manche{left:auto;right:calc(18px + var(--d))}}
+@media(pointer:coarse){body.marche #manche{display:block}}
+@media(prefers-reduced-motion:reduce){*{transition-duration:.01s!important}}
+</style>
+</head>
+<body>
+<canvas id="vue" tabindex="0" aria-label="Visite 3D : glisser pour regarder, toucher le sol pour avancer, toucher une menuiserie pour l'ouvrir"></canvas>
+<canvas id="fondu"></canvas>
+<div id="points"><div id="bulle" role="status"></div></div>
+<div class="barre" id="vues" role="group" aria-label="Vue"><button data-v="maquette">Maquette</button><button data-v="marche">Marche</button><button data-v="plan">Plan</button></div>
+<div class="barre" id="gestes" role="group" aria-label="Toute la maison"><button id="g_ouvrir"><i class="b"></i>Tout ouvrir</button><button id="g_volets"><i class="b"></i>Volets</button><button id="g_soir"><i class="b"></i>Le soir</button></div>
+<canvas id="mini" aria-hidden="true"></canvas>
+<div class="barre" id="lieux" role="group" aria-label="Aller à"></div>
+<div id="aide" class="non" role="status"></div>
+<div id="manche" aria-hidden="true"><b></b></div>
+<section id="fiche" aria-label="Fiche de la menuiserie"><button id="fermer" aria-label="Fermer la fiche"><svg width="18" height="18" viewBox="0 0 18 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 3l12 12M15 3L3 15"/></svg></button><h2 id="f_t"></h2><div id="f_c"></div></section>
+<main id="accueil"><h1>Entrez, tout s’ouvre</h1><p>Promenez-vous dans la maison, ouvrez chaque menuiserie et touchez les points dorés pour voir ce qui est possible.</p><button id="entrer" disabled><span id="e_t">Chargement 0 %</span></button><small>Fabrication et pose : Fourtech+ &nbsp;·&nbsp; <a href="../">Retour au site</a></small></main>
+<script type="module">
+{
+const $ = i => document.getElementById(i), DOUX = matchMedia('(prefers-reduced-motion:reduce)').matches, TEL = matchMedia('(pointer:coarse)').matches || innerWidth < 760;
+const erreur = m => { $('e_t').textContent = m; $('entrer').disabled = false; $('entrer').onclick = () => location.reload(); };
+let T;
+try { T = await import('../js/three.module.min.js'); } catch (e) { erreur('Connexion coupée : réessayer'); throw e; }
+
+// ---------- les menuiseries : textes sourcés dans CARACTERISTIQUES.md. u : -1 à 1 en largeur, v : 0 à 1 en hauteur, n : pièce qui porte le point ----------
+const TEINTES = [['Gris anthracite 7016', '383E42'], ['Noir 9005', '15171A'], ['Blanc 9016', 'F1F1EE'], ['Gris clair 7035', 'C5C7C4'], ['Alu 9006', 'A1A3A3'], ['Rouge vin 3005', '59191F'], ['Bleu acier 5011', '1A2B3C'], ['Vert sapin 6009', '27352A']];
+const ELEGANT = [
+  ['Cadre', 'Dormant de 76 mm, ouvrant de 80 mm.', -.97, .72], ['Renfort', 'Le dormant est renforcé en Forthex : une mousse PVC dure armée de fil d’acier.', .97, .3], ['Joints', 'Double joint de frappe et joint central, contre le vent et l’eau.', -.55, .97],
+  ['Vitrage', 'Double ou triple vitrage.', .35, .6], ['Isolation', 'Uf à partir de 1,1 W/m²K : la valeur du cadre seul, sans le vitrage.', -.35, .3], ['Poignée', 'Un quart de tour : on ouvre. Vers le haut : on aère.', 0, .47, 'poi']];
+const P = {
+  entree: { nom: 'Porte d’entrée Genesis 75', txt: 'Possible : seuil aluminium, sept modèles à voir ici.', tc: 'entree.p6', gap: [-.3, .3], volet: -1, ext: '383E42', int: '383E42', porte: 1,
+    pts: [['Épaisseur', 'Dormant et ouvrant de 75 mm, système à trois chambres.', -.97, .7], ['Joints', 'Un joint central, plus un joint thermique supplémentaire.', .97, .85], ['Seuil', 'Seuil aluminium en option, avec joint bas automatique.', 0, .02]] },
+  ug: { nom: 'UltraGlide, 4 vantaux', txt: 'Possible : double ou triple vitrage, version i+ plus isolante, volet roulant.', gap: [-.75, .75], volet: 0, ext: '383E42', int: '383E42',
+    pts: [['Rails', '4 vantaux sur 2 rails : les deux du milieu s’écartent devant les fixes.', -.5, .02], ['Grandes dimensions', 'Un vantail peut atteindre 3,50 m de large et 3,30 m de haut.', .5, .97], ['Vitrage', 'Double ou triple vitrage, de 14 à 52 mm.', -.72, .55], ['Isolation', 'Uf à partir de 1,45 W/m²K, ou 1,13 en version i+ : la valeur du cadre seul.', .985, .5], ['Étanchéité', 'Air classe 4, eau 9A, vent C4.', .25, .6]] },
+  vg: { nom: 'VisoGlide Plus', txt: 'Possible : 2, 3, 4 ou 6 éléments, montant central étroit, moustiquaire, volet roulant.', gap: [.42, 1.22], volet: 1, ext: '383E42', int: '383E42',
+    pts: [['Rails', '2, 3, 4 ou 6 éléments, sur 2 ou 3 rails.', .5, .02], ['Montant central', 'En option, un montant central étroit : 34 mm visibles.', 0, .75], ['Vitrage', 'Vitrage de 6 à 36 mm.', -.5, .55], ['Isolation', 'Uf à partir de 2,1 W/m²K : la valeur du cadre seul.', -.985, .5], ['Étanchéité', 'Air classe 4, eau 9A.', .5, .97], ['Moustiquaire', 'Une moustiquaire est possible sur ce coulissant.', .5, .4]] },
+  pan: { nom: 'Panorama', txt: 'Possible : seuil plat ou étanche, version i+ plus isolante, volet roulant.', gap: [-1.75, 1.2], volet: 7, ext: '383E42', int: '383E42',
+    pts: [['Roulement', 'Doubles roues inox sur deux rails inox.', -.2, .02], ['Seuil', 'Deux seuils au choix : plat à brosses, ou étanche.', .6, .02], ['Vitrage', 'Vitrage de 16 à 50 mm.', 0, .55], ['Isolation', 'Uf à partir de 1,68 W/m²K, ou 1,33 en version i+ : la valeur du cadre seul.', .985, .6], ['Cinq vantaux', 'Ils se replient en accordéon et dégagent presque toute la baie.', -.6, .8]] },
+  fixe: { nom: 'Fixe Elegant', txt: 'Possible : double ou triple vitrage, volet roulant.', volet: 4, ext: '34393D', int: 'F1F1EE', fixe: 1, pts: [ELEGANT[1], ELEGANT[3]] },
+  cuis: { nom: 'Fenêtre Elegant, cuisine', txt: 'Possible : oscillo-battant, double ou triple vitrage, volet roulant.', volet: 2, bascule: 1, seul: 1, i: 1, ext: '34393D', int: 'F1F1EE', pts: ELEGANT },
+  bain: { nom: 'Fenêtre Elegant, bains', txt: 'Possible : oscillo-battant, vitrage dépoli, double ou triple vitrage, volet roulant.', volet: 3, bascule: 0, i: 0, ext: '34393D', int: 'F1F1EE', pts: ELEGANT },
+  ob: { nom: 'Fenêtre Elegant, chambre', txt: 'Possible : oscillo-battant, double ou triple vitrage, volet roulant.', volet: 5, bascule: 0, i: 0, ext: '34393D', int: 'F1F1EE', pts: ELEGANT },
+  pf: { nom: 'Porte-fenêtre Elegant', txt: 'Possible : oscillo-battant, seuil extra-plat, moustiquaire, double ou triple vitrage, volet roulant.', gap: [-.45, .45], volet: 6, bascule: 1, i: 1, ext: '34393D', int: 'F1F1EE',
+    pts: [...ELEGANT, ['Seuil', 'Seuil aluminium extra-plat.', 0, .015], ['Moustiquaire', 'Caisson de 50 mm, remontée lente. Jusqu’à 2,50 m de large et 2,70 m de haut.', .5, .985]] }
+};
+const VOLET = 'Volet : filaire, radio ou solaire, pilotage au téléphone possible.';
+const PORTES = ['Trois carrés', 'Blanche', 'Noire', 'Bois', 'Cinq fentes', 'Bande bois', 'Filets inox'], PEINTES = ['383E42', 'F1F1EE', '15171A', null, '383E42', '383E42', '383E42'];
+
+// ---------- chargement ----------
+const tailles = await (await fetch('d/tailles.json')).json();
+let recu = 0, total = 1, compte = true;
+async function octets(f) {
+  const r = await fetch('d/' + f); if (!r.ok) throw Error(f);
+  if (!r.body) { const b = await r.arrayBuffer(); if (compte) { recu += b.byteLength; avance(); } return b; }
+  const l = r.body.getReader(), m = []; let n = 0;
+  for (;;) { const { done, value } = await l.read(); if (done) break; m.push(value); n += value.length; if (compte) { recu += value.length; avance(); } }
+  const t = new Uint8Array(n); let p = 0; for (const x of m) { t.set(x, p); p += x.length; } return t.buffer;
+}
+const b64 = t => { const s = atob(t), u = new Uint8Array(s.length); for (let i = 0; i < u.length; i++) u[i] = s.charCodeAt(i); return u; };
+const texte = async f => JSON.parse(new TextDecoder().decode(await octets(f)));
+const avance = () => { const k = Math.min(1, recu / total); $('entrer').style.setProperty('--p', k); $('e_t').textContent = 'Chargement ' + Math.round(k * 100) + ' %'; };
+let R;
+try { R = new T.WebGLRenderer({ canvas: $('vue'), antialias: true, powerPreference: 'high-performance' }); } catch (e) { erreur('Ce navigateur n’affiche pas la 3D'); throw e; }
+R.setPixelRatio(Math.min(devicePixelRatio, TEL ? 1.75 : 1.75)); R.outputColorSpace = T.LinearSRGBColorSpace;
+const REGLES = ['murs', 'facades', 'abords', 'portes_int'], LISSES = ['sol_sej', 'sol_ch', 'deck', 'dalle', 'm_salon', 'm_repas', 'm_cuis', 'm_bain', 'm_ch', 'mobext'], PROD = ['ug', 'vg', 'pan', 'pf', 'ob', 'cuis', 'bain', 'fixe', 'entree'], OUVRE = [...PROD, 'sol_sej', 'sol_ch', 'deck'], PORTE0 = 6;
+const petit = TEL || R.capabilities.maxTextureSize < 8192, nomF = f => petit && tailles[f + '_m.jpg'] ? f + '_m.jpg' : f + '.jpg';
+const lisse = g => LISSES.includes(g);
+async function texture(f) {
+  const u = URL.createObjectURL(new Blob([await octets(f)], { type: 'image/jpeg' })), i = new Image(); i.src = u; await i.decode(); URL.revokeObjectURL(u);
+  const mip = lisse(f.replace(/_(jour|ouvert|soir|soirouv)(_m)?\.jpg$/, '')), t = new T.Texture(i); t.colorSpace = T.NoColorSpace; t.generateMipmaps = mip; t.minFilter = mip ? T.LinearMipmapLinearFilter : T.LinearFilter; t.anisotropy = mip ? Math.min(8, R.capabilities.getMaxAnisotropy()) : 1; t.needsUpdate = true; return t;
+}
+const LOT = e => { const o = e === 'jour' ? '_ouvert' : '_soirouv', p = 'porte' + PORTE0; return [...REGLES, ...LISSES, ...PROD, p, 'volets', 'jardin', 'gazon'].map(g => g + '_' + e).concat([...OUVRE, p].map(g => g + o)).filter(f => tailles[f + '.jpg']); };
+const TX = {};                                                                  // toutes les textures reçues, par nom
+const charger = async L => { await Promise.all(L.filter(f => !TX[f] && tailles[f + '.jpg']).map(async f => { TX[f] = await texture(nomF(f)); })); };
+total = ['geometrie.json', 'scene.json', 'agx.json', 'plantes_jour.json', ...LOT('jour').map(nomF)].reduce((s, f) => s + (tailles[f] || 0), 0);
+let bin, D, lutO; const PL = {};
+try { const [a, b, c, d] = await Promise.all([Promise.all(['geometrie_1.json', 'geometrie_2.json'].map(texte)).then(x => x.join('')), texte('scene.json'), texte('agx.json'), texte('plantes_jour.json'), charger(LOT('jour'))]); bin = b64(a).buffer; D = b; lutO = b64(c); PL.jour = b64(d); } catch (e) { erreur('Connexion coupée : réessayer'); throw e; }
+$('e_t').textContent = 'Préparation…'; await new Promise(r => setTimeout(r, 40));   // sur un appareil lent, la mise en place dure après le téléchargement
+
+// ---------- lumière et matières ----------
+const S = new T.Scene(), cam = new T.PerspectiveCamera(66, 1, .05, 400); cam.up.set(0, 0, 1);
+const lut4 = new Uint8Array(32 ** 3 * 4); for (let i = 0; i < 32 ** 3; i++) { lut4[i * 4] = lutO[i * 3]; lut4[i * 4 + 1] = lutO[i * 3 + 1]; lut4[i * 4 + 2] = lutO[i * 3 + 2]; lut4[i * 4 + 3] = 255; }
+const lut = new T.Data3DTexture(lut4, 32, 32, 32); lut.format = T.RGBAFormat; lut.minFilter = lut.magFilter = T.LinearFilter; lut.needsUpdate = true;
+const U = { lut: { value: lut }, jardin: { value: TX.jardin_jour }, gazon: { value: TX.gazon_jour }, nuit: { value: 0 }, studio: { value: 0 }, ferme: { value: new T.Vector4() }, temps: { value: 0 } };   // ferme : séjour, chambre, cuisine, bains
+const ENV = `const float PI=3.14159265;uniform sampler2D jardin;
+vec2 eq(vec3 d){return vec2(.5+atan(d.x,d.y)/(2.*PI),.5+asin(clamp(d.z,-1.,1.))/PI);}
+vec3 dehors(vec3 o,vec3 D){vec3 k=max((vec3(-10.3,-19.2,0.)-o)/D,(vec3(22.9,16.2,0.)-o)/D);float t=max(.5,min(D.x==0.?1e5:k.x,D.y==0.?1e5:k.y));t=min(t,3000.);if(D.z<0.)t=min(t,(-.115-o.z)/D.z);return textureLod(jardin,eq(normalize(o+D*t-vec3(6.3,-5.5,1.6))),0.).rgb;}`;
+const AGX = 'precision highp sampler3D;uniform sampler3D lut;vec3 agx(vec3 c){return texture(lut,(clamp((log2(max(c,vec3(1e-5)))+10.)/15.,0.,1.)*31.+.5)/32.).rgb;}';
+const VS = 'varying vec2 vU;varying vec3 p;void main(){vU=uv;vec4 w=modelMatrix*vec4(position,1.);p=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}';
+const PIECE = 'uniform vec4 ferme;float sombre(vec3 p){return p.x>9.07?ferme.y:p.y<5.45?ferme.x:p.x<4.65?ferme.z:ferme.w;}';
+const M = {}, N = {}, ANIM = {};
+const m44 = a => new T.Matrix4().set(...a);
+for (const [k, d] of Object.entries(D.noeuds)) { const g = new T.Group(); m44(d.m).decompose(g.position, g.quaternion, g.scale); (d.p ? N[d.p].g : S).add(g); N[k] = { g, p: g.position.clone(), q: g.quaternion.clone() }; }
+const AX = { x: new T.Vector3(1, 0, 0), y: new T.Vector3(0, 1, 0), z: new T.Vector3(0, 0, 1) }, QT = new T.Quaternion();
+const rot = (k, a, r) => N[k].g.quaternion.copy(N[k].q).multiply(QT.setFromAxisAngle(AX[a], r)), mov = (k, x, y, z) => N[k].g.position.set(N[k].p.x + x, N[k].p.y + y, N[k].p.z + z);
+const geo = d => {
+  const G = new T.BufferGeometry(), n = d.n, s = new Uint16Array(bin, d.pos, n * 4), p = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) for (let k = 0; k < 3; k++) p[i * 3 + k] = d.lo[k] + s[i * 4 + k] / 65535 * d.ech[k];
+  G.setAttribute('position', new T.BufferAttribute(p, 3)); G.setIndex(new T.BufferAttribute(d.court ? new Uint16Array(bin, d.idx, d.tri * 3) : new Uint32Array(bin, d.idx, d.tri * 3), 1));
+  if (d.uv !== undefined) G.setAttribute('uv', new T.BufferAttribute(new Uint16Array(bin, d.uv, n * 2), 2, true));
+  if (d.nor !== undefined) G.setAttribute('nc', new T.BufferAttribute(new Int8Array(bin, d.nor, n * 4), 4, false));
+  return G;
+};
+const CE = g => lisse(g) ? '' : 'centroid ';                                    // bord d'une facette : on lit la couleur dans la facette, jamais chez la voisine
+const simple = (g, inter) => M[g] = new T.ShaderMaterial({ side: lisse(g) ? T.DoubleSide : T.FrontSide, uniforms: { t: { value: TX[g + '_jour'] }, r: { value: TX[g + '_ouvert'] || TX[g + '_jour'] }, ouv: { value: new T.Vector2() }, nuit: U.nuit, ferme: U.ferme, studio: U.studio }, vertexShader: VS.replace('varying vec2 vU', CE(g) + 'varying vec2 vU'),
+  fragmentShader: PIECE + `uniform sampler2D t,r;uniform vec2 ouv;uniform float nuit,studio;${CE(g)}varying vec2 vU;varying vec3 p;void main(){vec3 c=texture2D(t,vU).rgb;${OUVRE.includes(g) ? 'float o=mix(ouv.x,ouv.y,smoothstep(4.8,5.6,p.x));if(o>0.)c=mix(c,texture2D(r,vU).rgb,o);' : ''}${inter ? 'float f=sombre(p)*(1.-nuit);c=pow(c,vec3(1.+.9*f))*(1.-.45*f);' : ''}${['murs', 'facades'].includes(g) ? 'if(studio>.5&&p.z>2.702' + (g === 'murs' ? '' : '&&abs(normalize(cross(dFdx(p),dFdy(p))).z)>.8') + ')c=mix(vec3(.82,.79,.73),vec3(.36,.36,.40),nuit);' : ''}gl_FragColor=vec4(c,1.);}` });
+const coul = h => new T.Color().setHex(parseInt(h, 16), T.SRGBColorSpace);        // three garde la valeur linéaire
+const produit = (g, k) => { const c = P[k] || {}; return M[g] = new T.ShaderMaterial({ side: T.FrontSide, uniforms: { t: { value: TX[g + '_jour'] || null }, r: { value: TX[g + '_ouvert'] || TX[g + '_jour'] || null }, ouv: { value: 0 }, ext: { value: coul(c.ext || '383E42') }, inte: { value: coul(c.int || '383E42') }, haut: { value: 99 }, noir: { value: 0 }, nuit: U.nuit, lut: U.lut, jardin: U.jardin },
+  vertexShader: 'attribute vec4 nc;centroid varying vec2 vU;varying vec3 p,n;varying float cl;void main(){vU=uv;cl=nc.w;n=mat3(modelMatrix)*nc.xyz;vec4 w=modelMatrix*vec4(position,1.);p=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}',
+  fragmentShader: AGX + ENV + `uniform sampler2D t,r;uniform float ouv,haut,noir,nuit;uniform vec3 ext,inte;centroid varying vec2 vU;varying vec3 p,n;varying float cl;
+void main(){if(p.z>haut)discard;vec3 q=texture2D(t,vU).rgb;if(ouv>0.)q=mix(q,texture2D(r,vU).rgb,ouv);vec3 L=exp2(q*15.-10.);float k=floor(cl+.5),dd=k==2.?0.:1.;vec3 v=normalize(cameraPosition-p),N=normalize(n);if(dot(N,v)<0.)N=-N;vec3 rf=reflect(-v,N);float y=dot(L,vec3(.3,.5,.2)),f=pow(1.-max(0.,dot(N,v)),5.);
+if(k==2.)L*=1.-.8*noir*(1.-nuit);vec3 c=L;
+if(k==1.)c=ext*L+y*(.004+.14*f);else if(k==2.)c=inte*L+y*(.004+.12*f);else if(k==3.){float s=smoothstep(-.35,.9,rf.z*.6+rf.x*.2-rf.y*.25+.2);c=L*(.45+1.1*s*s)+y*.25*f;}else if(k==4.)c=L*(.75+.35*pow(1.-abs(v.z),2.));
+gl_FragColor=vec4(agx(c),1.);}` }); };
+for (const g of [...REGLES, ...LISSES]) simple(g, ['murs', 'portes_int', 'sol_sej', 'sol_ch'].includes(g) || g.startsWith('m_'));
+for (const g of PROD) produit(g, g); for (let i = 0; i < 7; i++) produit('porte' + i, 'entree'); produit('volets', null);
+const plM = new T.ShaderMaterial({ side: T.DoubleSide, vertexShader: 'attribute vec3 teinte;varying vec3 c;void main(){c=teinte;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'varying vec3 c;void main(){gl_FragColor=vec4(c,1.);}' });
+const maille = {}, VOL = [];
+for (const [n, d] of Object.entries(D.groupes)) {
+  const G = geo(d); let mat = n === 'plantes' ? plM : M[d.atlas || n], par = d.noeud ? N[d.noeud].g : S;
+  if (/^volet\d$/.test(n)) { const i = +n[5]; mat = mat.clone(); mat.uniforms.t.value = TX.volets_jour; mat.uniforms.r.value = TX.volets_jour; mat.uniforms.lut = U.lut; mat.uniforms.nuit = U.nuit; mat.uniforms.jardin = U.jardin; mat.uniforms.haut.value = D.volets[i].haut; VOL[i] = { v: 0, c: 0, mat, h: D.volets[i].haut - D.volets[i].bas + .02 }; }
+  const m = maille[n] = new T.Mesh(G, mat); par.add(m); if (VOL[+n[5]]?.mat === mat) { VOL[+n[5]].m = m; m.position.z = VOL[+n[5]].h; m.visible = false; }
+  if (n === 'plantes') { G.setAttribute('teinte', new T.BufferAttribute(PL.jour.slice(), 3, true)); }
+}
+D.volets.forEach((v, i) => { VOL[i] ||= { v: 0, c: 0, mat: M.volets, h: 1, m: new T.Object3D() }; });
+for (let i = 0; i < 7; i++) N['entree.p' + i].g.visible = i === PORTE0;
+S.updateMatrixWorld(true);
+
+// ---------- vitrages, eau, pelouse, jardin ----------
+const VN = 'varying vec3 n,p;void main(){n=mat3(modelMatrix)*normal;vec4 w=modelMatrix*vec4(position,1.);p=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}';
+const verre = d => new T.ShaderMaterial({ side: T.DoubleSide, transparent: true, depthWrite: false, uniforms: { jardin: U.jardin, nuit: U.nuit, studio: U.studio }, vertexShader: VN,
+  fragmentShader: ENV + `uniform float nuit,studio;varying vec3 n,p;void main(){vec3 N=normalize(n),v=normalize(cameraPosition-p);if(dot(N,v)<0.)N=-N;float f=.04+.96*pow(1.-abs(dot(N,v)),5.);vec3 r=reflect(-v,N);bool ded=cameraPosition.y>.2&&cameraPosition.y<8.8&&cameraPosition.x>.2&&cameraPosition.x<14.2&&(cameraPosition.x<9.2||cameraPosition.y>5.2);vec3 e=ded?vec3(.72,.70,.66)*(1.-.72*nuit):dehors(p,r);if(studio>.5)e=vec3(.6,.66,.69);${d ? 'gl_FragColor=vec4(mix(ded?mix(vec3(.80,.85,.86),vec3(.17,.19,.24),nuit):mix(vec3(.50,.55,.57),vec3(.75,.58,.38),nuit),e,f*.5),.95);' : 'gl_FragColor=vec4(e,clamp(f*(ded?.8:1.25)+(ded?.012:.06*(1.-nuit)),0.,.8));'}}` });
+const VC = verre(false), VD = verre(true);
+for (const w of D.vitres) { const G = new T.BufferGeometry(); G.setAttribute('position', new T.Float32BufferAttribute(w.p.flat(), 3)); G.setIndex([0, 1, 2, 0, 2, 3]); G.computeVertexNormals(); const m = new T.Mesh(G, w.d ? VD : VC); m.renderOrder = 3; (w.n ? N[w.n].g : S).add(m); }
+const plan = (x0, x1, y0, y1, z, mat) => { const G = new T.BufferGeometry(); G.setAttribute('position', new T.Float32BufferAttribute([x0, y0, z, x1, y0, z, x1, y1, z, x0, y1, z], 3)); G.setIndex([0, 1, 2, 0, 2, 3]); const m = new T.Mesh(G, mat); S.add(m); return m; };
+const eau = plan(1.35, 8.65, -7.65, -4.35, -.085, new T.ShaderMaterial({ side: T.DoubleSide, uniforms: { jardin: U.jardin, nuit: U.nuit, studio: U.studio, temps: U.temps }, vertexShader: 'varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}',
+  fragmentShader: ENV + 'uniform float nuit,studio,temps;varying vec3 p;void main(){vec2 q=p.xy;float a=temps*.9;vec2 g=vec2(cos(q.x*7.+q.y*3.+a)+.6*cos(q.x*13.-q.y*9.-a*1.3)+.4*cos(q.y*21.+a*1.7),cos(q.y*8.-q.x*4.-a*1.1)+.6*cos(q.y*15.+q.x*11.+a)+.4*cos(q.x*19.-a*1.5))*.011;vec3 N=normalize(vec3(g,1.)),v=normalize(cameraPosition-p);float f=.03+.97*pow(1.-max(0.,dot(N,v)),5.);vec3 r=reflect(-v,N);r.z=abs(r.z);vec3 e=studio>.5?vec3(.55,.66,.70):dehors(p,r),b=mix(vec3(.10,.42,.47),vec3(.03,.10,.15),nuit)*(1.+g.x*6.);gl_FragColor=vec4(mix(b,e,clamp(f*1.1+.08,0.,1.)),1.);}' }));
+const pel = plan(-10.3, 22.9, -19.2, 16.2, -.114, new T.ShaderMaterial({ side: T.DoubleSide, uniforms: { gazon: U.gazon }, vertexShader: 'varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}', fragmentShader: 'uniform sampler2D gazon;varying vec3 p;void main(){gl_FragColor=vec4(texture2D(gazon,(p.xy-vec2(-11.,-20.))/vec2(35.,37.)).rgb,1.);}' }));
+const dome = new T.Mesh(new T.SphereGeometry(200, 24, 16), new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, uniforms: { jardin: U.jardin, studio: U.studio }, vertexShader: 'varying vec3 d;void main(){d=position;vec4 q=projectionMatrix*vec4(mat3(viewMatrix)*position,1.);gl_Position=q.xyww;}',
+  fragmentShader: ENV + 'uniform float studio;varying vec3 d;void main(){vec3 D=normalize(d);if(studio>.5){gl_FragColor=vec4(mix(vec3(.082,.149,.18),vec3(.17,.26,.30),smoothstep(-1.,.5,D.z)),1.);return;}gl_FragColor=vec4(dehors(cameraPosition,D),1.);}' }));
+if (maille.toit) {                                                             // la couvertine s'arretait 20 cm entre les deux toits : le dernier morceau est prolongé
+  const G = maille.toit.geometry, p = G.attributes.position, u = G.attributes.uv, P2 = [], U2 = [];
+  for (let i = 0; i < G.index.count; i += 3) { const t = [0, 1, 2].map(k => G.index.getX(i + k)); if (t.every(j => p.getX(j) > 8.4 && p.getX(j) < 9.4 && p.getY(j) > 8.3 && p.getZ(j) > 3.01)) for (const j of t) { P2.push(9.39 + (p.getX(j) - 8.404) / .992 * .22, p.getY(j), p.getZ(j)); U2.push(u.getX(j), u.getY(j)); } }
+  const H = new T.BufferGeometry(); H.setAttribute('position', new T.Float32BufferAttribute(P2, 3)); H.setAttribute('uv', new T.Float32BufferAttribute(U2, 2)); maille.toit.add(new T.Mesh(H, maille.toit.material));
+}
+const chapeau = plan(4.98, 5.9, .001, .359, 3.018, new T.ShaderMaterial({ side: T.DoubleSide, uniforms: { nuit: U.nuit }, vertexShader: 'void main(){gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}', fragmentShader: 'uniform float nuit;void main(){gl_FragColor=vec4(mix(vec3(.82,.79,.73),vec3(.36,.36,.40),nuit),1.);}' })); chapeau.visible = false;      // dessus du pilier entre les deux baies, pour la maquette et le plan
+dome.renderOrder = -1; dome.frustumCulled = false; S.add(dome);
+const tw = D.toile.filter((_, i) => i % 3 === 0), toile = new T.Mesh(new T.PlaneGeometry(Math.max(...tw) - Math.min(...tw), 1), new T.ShaderMaterial({ side: T.DoubleSide, transparent: true, depthWrite: false, uniforms: { nuit: U.nuit }, vertexShader: 'void main(){gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'uniform float nuit;void main(){gl_FragColor=vec4(mix(vec3(.13,.14,.15),vec3(.04,.045,.05),nuit),.40);}' }));
+toile.rotation.x = Math.PI / 2; toile.position.copy(N['pf.barre'].p); toile.visible = false; toile.renderOrder = 4; N.pf.g.add(toile);
+
+// ---------- mouvements, repris des films ----------
+const rad = Math.PI / 180, ez = x => x * x * (3 - 2 * x), vers = (a, b, pas) => a < b ? Math.min(b, a + pas) : Math.max(b, a - pas), borne = (x, a, b) => Math.max(a, Math.min(b, x));
+const elegant = (k, A, B) => p => D.sens[k].forEach((s, i) => { const o = D.sens[k].length > 1 && !i ? ez(borne((p.ouv - .3) / .7, 0, 1)) : ez(Math.min(1, p.ouv / .78)); rot(`${k}.g${i}`, 'z', s * A[i] * o * rad); rot(`${k}.b${i}`, 'x', i === P[k].bascule ? B * ez(p.souf) * rad : 0); if (N[`${k}.poi${i}`]) rot(`${k}.poi${i}`, 'y', -90 * rad * p.poi * s); });
+ANIM.ug = p => { const o = D.course.ug * ez(p.ouv); mov('ug.mg', -o, 0, .006 * p.poi); mov('ug.md', o, 0, .006 * p.poi); rot('ug.poi', 'y', -Math.PI * p.poi); };
+ANIM.vg = p => { mov('vg.m', -D.course.vg * ez(p.ouv), 0, 0); rot('vg.poi', 'y', 90 * rad * p.poi); };
+ANIM.pan = p => {
+  const pas = .82348, a = .04575, e = { x: 2.0587, z: -.0373 - a }, q = 88 * rad * ez(borne((p.ouv - .28) / .72, 0, 1)), sv = 90 * rad * ez(Math.min(1, p.ouv / .45));
+  const f = (i, g, sz) => { const c = Math.cos(g), s = Math.sin(g), r = (x, z) => [x * c + z * s, -x * s + z * c], [dx, dz] = r(pas / 2, sz), px = e.x - dx, pz = e.z - dz, [gx, gz] = r(-pas / 2, -sz); N['pan.v' + i].g.position.set(px, -pz, N['pan.v' + i].p.z); rot('pan.v' + i, 'z', g); e.x = px + gx; e.z = pz + gz; };
+  f(4, -q, -a); f(3, q, a); N['pan.c1'].g.position.x = e.x; f(2, -q, -a); f(1, q, a); N['pan.c0'].g.position.x = e.x; f(0, -sv, -a); rot('pan.poi', 'y', 45 * rad * p.poi);
+};
+ANIM.cuis = elegant('cuis', [80, 80], 7.5); ANIM.bain = elegant('bain', [80], 6); ANIM.ob = elegant('ob', [80], 6); ANIM.pf = elegant('pf', [82, 86], 5.5);
+ANIM.entree = p => { for (let i = 0; i < 7; i++) rot('entree.p' + i, 'z', -82 * rad * ez(p.ouv)); }; ANIM.fixe = () => {};
+for (const p of Object.values(P)) Object.assign(p, { ouv: 0, souf: 0, poi: 0, moust: 0, c: 0, cm: 0 });      // c : 0 fermé, 1 ouvert, 2 basculé
+const PI_ = [0, 1, 2].map(i => ({ v: i === 1 ? 1 : 0, c: i === 1 ? 1 : 0 }));       // portes intérieures ; celle du milieu est ouverte
+const DUREE = { ug: 2.4, vg: 1.9, pan: 3.6, entree: 1.6 };
+let nuit = false, charge = false, modele = PORTE0;
+function anime(dt) {
+  let b = false; const w = DOUX ? 50 : 1;
+  for (const [k, p] of Object.entries(P)) {
+    if (p.fixe) continue; const av = p.ouv + p.souf * 10 + p.poi * 100 + p.moust * 1000, vis = p.bascule === undefined ? Math.min(1, p.c) : p.c;
+    if (p.souf > 0 && p.c !== 2) p.souf = vers(p.souf, 0, dt * w / .7); else if (p.ouv > 0 && p.c !== 1) p.ouv = vers(p.ouv, 0, dt * w / (DUREE[k] || 1.7)); else if (p.poi !== vis) p.poi = vers(p.poi, vis, dt * w / .32); else if (p.c === 1) p.ouv = vers(p.ouv, 1, dt * w / (DUREE[k] || 2)); else if (p.c === 2) p.souf = vers(p.souf, 1, dt * w);
+    p.moust = vers(p.moust, p.cm, dt * w / 2.2);
+    if (av === p.ouv + p.souf * 10 + p.poi * 100 + p.moust * 1000 && !p.sale) continue; p.sale = false; b = true; ANIM[k](p); const o = Math.min(1, Math.max(p.ouv, p.souf) * 3); M[k].uniforms.ouv.value = o; if (k === 'entree') M['porte' + modele].uniforms.ouv.value = o;
+  }
+  if (b) { const z = ez(P.pf.moust), [zh, zb] = D.barre; N['pf.barre'].g.position.z = zh + (zb - zh) * z; toile.visible = z > 0; toile.scale.y = Math.max(.001, (zh - zb) * z); toile.position.z = zh - (zh - zb) * z / 2; }
+  PI_.forEach((q, i) => { const a = q.v; q.v = vers(q.v, q.c, dt * w / 1.1); if (a !== q.v || q.neuf === undefined) { q.neuf = 1; b = true; rot('int' + i, 'z', 80 * rad * ez(q.v)); } });
+  for (const v of VOL) { const a = v.v; v.v = vers(v.v, v.c, dt * w / 3); if (a !== v.v) { b = true; v.m.position.z = v.h * (1 - v.v); v.m.visible = v.v > 0; } }
+  if (b) {
+    const f = i => VOL[i].v * (1 - .35 * P[['ug', 'vg', 'cuis', 'bain', 'fixe', 'ob', 'pf', 'pan'][i]].ouv * 0); U.ferme.value.set(f(0) * .34 + f(1) * .24 + f(7) * .34 + f(4) * .08, f(6) * .6 + f(5) * .4, f(2) * .8, f(3) * .8);
+    const jo = k => nuit ? 0 : ez(P[k].ouv) * (1 - VOL[P[k].volet].v); M.sol_sej.uniforms.ouv.value.set(jo('ug'), jo('vg')); M.sol_ch.uniforms.ouv.value.set(jo('pf'), jo('pf')); M.deck.uniforms.ouv.value.set(jo('pan'), jo('pan'));
+    for (const k of PROD) if (P[k].volet >= 0) M[k].uniforms.noir.value = VOL[P[k].volet].v;
+  }
+  return b;
+}
+const mode = (k, c) => { const p = P[k]; if (p.fixe) return; if (p.seul && c === 1) c = 2; p.c = c; if (c === 1 && p.volet >= 0) VOL[p.volet].c = 0; presse(); reveil(); };
+const volet = (i, v) => { VOL[i].c = v ? 1 : 0; if (v) for (const [k, p] of Object.entries(P)) if (p.volet === i && ['pf', 'pan', 'cuis', 'bain', 'ob'].includes(k)) p.c = k === 'pan' || k === 'pf' ? 0 : p.c; presse(); reveil(); };
+
+// ---------- où l'on peut marcher ----------
+const G_ = D.grille, GB = b64(G_.b), dur = (x, y) => { const i = Math.floor((x - G_.x0) / G_.pas), j = Math.floor((y - G_.y0) / G_.pas); if (i < 0 || j < 0 || i >= G_.nx || j >= G_.ny) return true; const n = i * G_.ny + j; return !!(GB[n >> 3] >> (7 - (n & 7)) & 1); };
+const V3 = (x, y, z) => new T.Vector3(x, y, z), BOITE = {}, SEUILS = [];
+for (const k of Object.keys(P)) { const r = N[k].g, b = BOITE[k] = new T.Box3().setFromObject(maille[k] || r); const L = new T.Box3().setFromObject(maille[k] || r), c = L.getCenter(V3(0, 0, 0)), i = r.worldToLocal(c.clone()); P[k].demi = Math.max(L.max.x - L.min.x, L.max.y - L.min.y) / 2; P[k].bas = L.min.z; P[k].haut = L.max.z; P[k].mil = i;
+  const m = (a, y) => r.localToWorld(V3(a, y, 0)), re = (x0, x1, y) => { const p = m(x0, -y), q = m(x1, y); return [Math.min(p.x, q.x), Math.max(p.x, q.x), Math.min(p.y, q.y), Math.max(p.y, q.y)]; };
+  SEUILS.push({ k, z: re(i.x - P[k].demi, i.x + P[k].demi, .26), g: P[k].gap && re(P[k].gap[0], P[k].gap[1], .6) }); }
+PI_.forEach((q, i) => { const g = maille['int' + i]; if (!g) return; const s = q.v; rot('int' + i, 'z', 0); S.updateMatrixWorld(true); const b = new T.Box3().setFromObject(g); q.boite = b.clone(); const lx = b.max.x - b.min.x > b.max.y - b.min.y; SEUILS.push({ i, z: lx ? [b.min.x - .05, b.max.x + .05, b.min.y - .16, b.max.y + .16] : [b.min.x - .16, b.max.x + .16, b.min.y - .05, b.max.y + .05], g: lx ? [b.min.x + .2, b.max.x - .2, b.min.y - .5, b.max.y + .5] : [b.min.x - .5, b.max.x + .5, b.min.y + .2, b.max.y - .2] }); q.v = s; });
+const dans = (r, x, y) => x >= r[0] && x <= r[1] && y >= r[2] && y <= r[3], passe = s => s.k ? P[s.k].ouv > .85 && P[s.k].moust < .1 && !(VOL[P[s.k].volet]?.v > .15) : PI_[s.i].v > .7;
+const libre = (x, y, tout) => {
+  if (x > 1.2 && x < 8.8 && y > -7.8 && y < -4.2 || y < -13 || y > 14 || x < -7.5 || x > 20) return false;
+  for (const s of SEUILS) { if (s.g && dans(s.g, x, y) && dans([s.z[0] - .3, s.z[1] + .3, s.z[2] - .3, s.z[3] + .3], x, y)) { if (tout || passe(s)) return true; } if (dans(s.z, x, y)) return false; }
+  return !dur(x, y);
+};
+const PAS = .1, NX = 400, clef = (i, j) => (i + 100) * NX + j + 200;
+function chemin(a, b) {
+  const s = [Math.round(a.x / PAS), Math.round(a.y / PAS)], f = q => libre(q[0] * PAS, q[1] * PAS, true), vu = new Map([[clef(...s), null]]), file = [s]; let fin = null, md = 9e9;
+  for (let k = 0; k < file.length && md > .08; k++) { const q = file[k], d = Math.hypot(q[0] * PAS - b.x, q[1] * PAS - b.y); if (d < md) { md = d; fin = q; } for (const [i, j] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]) { const n = [q[0] + i, q[1] + j], c = clef(...n); if (!vu.has(c) && f(n)) { vu.set(c, q); file.push(n); } } }
+  const L = []; for (let q = fin; q; q = vu.get(clef(...q))) L.unshift({ x: q[0] * PAS, y: q[1] * PAS });
+  const droit = (p, q) => { const n = Math.ceil(Math.hypot(q.x - p.x, q.y - p.y) / .05); for (let i = 0; i <= n; i++) if (!libre(p.x + (q.x - p.x) * i / n, p.y + (q.y - p.y) * i / n, true)) return false; return true; };
+  const C = []; let p = { x: a.x, y: a.y }, i = 0; while (i < L.length - 1) { let j = L.length - 1; while (j > i + 1 && !droit(p, L[j])) j--; p = L[j]; C.push(p); i = j; } return C;
+}
+const solZ = (x, y) => x > .1 && x < 14.3 && y > .1 && y < 8.9 && (x < 9.3 || y > 5.1) ? 0 : x > -.6 && x < 9.42 && y > -3.2 && y <= .1 || x >= 9.3 && x < 14.4 && y > -.05 && y <= 5.1 ? -.045 : -.115;
+
+// ---------- vues ----------
+let vue = 'marche', route = [], but = null, fiche = null, bul = null, dernier = 0;
+const O = { x: 8, y: 12.4, z: 1.47, l: Math.PI, t: -.03 }, touches = new Set(), man = { x: 0, y: 0 }, orb = { l: -.55, h: .82, r: 1 }, vit = { x: 0, y: 0 };
+const LIEUX = [['Entrée', 8, 11.9, Math.PI, -.04], ['Salon', 4.3, 4.35, 3.75, -.08], ['Repas', 6.2, 4.6, 3.0, -.08], ['Cuisine', 3.9, 6.9, -.9, -.06], ['Bains', 5.75, 6.4, -.12, -.08], ['Chambre', 13.35, 7.8, 3.72, -.13], ['Terrasse', 10.2, .9, .45, -.03], ['Jardin', 10.2, -9.4, -.55, .02]];
+const angle = d => Math.atan2(Math.sin(d), Math.cos(d));
+function va(x, y, l, t) { route = chemin(O, { x, y }); but = l === undefined ? null : { l, t }; reveil(); }
+function poser() {
+  if (vue === 'marche') { cam.fov = innerWidth < innerHeight ? 78 : 64; cam.position.set(O.x, O.y, O.z); cam.up.set(0, 0, 1); const c = Math.cos(O.t); cam.lookAt(O.x + Math.sin(O.l) * c, O.y + Math.cos(O.l) * c, O.z + Math.sin(O.t)); }
+  else {
+    cam.fov = 32; const C = [6.9, 1.6, .4], a = innerWidth / innerHeight, k = Math.max(1, 1.45 / a);
+    if (vue === 'plan') { const h = 31 * Math.max(1, 1.35 / a); cam.position.set(C[0], C[1] - .01, h); cam.up.set(0, 1, 0); cam.lookAt(...C); }
+    else { const c = Math.cos(orb.h), r = 30 * k * orb.r; cam.position.set(C[0] + Math.sin(orb.l) * c * r, C[1] - Math.cos(orb.l) * c * r, C[2] + Math.sin(orb.h) * r); cam.up.set(0, 0, 1); cam.lookAt(...C); }
+  }
+  cam.near = vue === 'marche' ? .05 : 4; cam.updateProjectionMatrix();
+}
+function choisir(v, sec) {
+  if (!sec) figer(); vue = v; document.body.className = v + (fiche ? ' fiche' : ''); for (const b of $('vues').children) b.setAttribute('aria-pressed', b.dataset.v === v);
+  const m = v === 'marche'; for (const n of ['toit', 'plafond']) if (maille[n]) maille[n].visible = m; U.studio.value = m ? 0 : 1; chapeau.visible = !m; route = []; reveil();
+}
+function figer() { const f = $('fondu'), v = $('vue'); if (DOUX) return; R.render(S, cam); f.width = v.width; f.height = v.height; f.getContext('2d').drawImage(v, 0, 0); f.style.transition = 'none'; f.style.opacity = 1; requestAnimationFrame(() => requestAnimationFrame(() => { f.style.transition = 'opacity .5s'; f.style.opacity = 0; })); }
+let dit; const dire = (m, ms = 3800) => { $('aide').textContent = m; $('aide').classList.remove('non'); clearTimeout(dit); dit = setTimeout(() => $('aide').classList.add('non'), ms); };
+function habiller() {
+  const e = nuit ? 'soir' : 'jour', o = nuit ? 'soirouv' : 'ouvert';
+  for (const g of Object.keys(M)) { const t = TX[g + '_' + e]; if (t) { M[g].uniforms.t.value = t; M[g].uniforms.r.value = TX[g + '_' + o] || t; } }
+  for (const v of VOL) v.mat.uniforms.t.value = v.mat.uniforms.r.value = TX['volets_' + e]; U.jardin.value = TX['jardin_' + e]; U.gazon.value = TX['gazon_' + e]; const a = maille.plantes.geometry.attributes.teinte; a.array.set(PL[e]); a.needsUpdate = true; U.nuit.value = nuit ? 1 : 0;
+  if (TEL) for (const [k, t] of Object.entries(TX)) if (/_(jour|ouvert)$/.test(k) === nuit) t.dispose();   // téléphone : une seule ambiance en mémoire graphique
+}
+async function passerSoir(v) {
+  if (charge) return;
+  if (v && !PL.soir) { charge = true; compte = false; dire('Le soir se prépare…', 90000); try { const p = 'porte' + modele; const [a] = await Promise.all([texte('plantes_soir.json'), charger([...LOT('soir'), p + '_soir', p + '_soirouv'])]); PL.soir = b64(a); $('aide').classList.add('non'); } catch (e) { charge = false; dire('Le soir n’a pas pu se charger. Réessayez.'); return; } charge = false; }
+  figer(); nuit = v; const p = 'porte' + modele; await charger([p + (v ? '_soir' : '_jour'), p + (v ? '_soirouv' : '_ouvert')]); habiller(); for (const q of Object.values(P)) q.sale = true; presse(); reveil();
+}
+async function changerPorte(i) { const p = 'porte' + i; compte = false; try { await charger([p + (nuit ? '_soir' : '_jour'), p + (nuit ? '_soirouv' : '_ouvert')]); } catch (e) { dire('Ce modèle n’a pas pu se charger. Réessayez.'); return; } modele = i; habiller(); for (let k = 0; k < 7; k++) N['entree.p' + k].g.visible = k === i; if (PEINTES[i]) { P.entree.ext = P.entree.int = PEINTES[i]; } teinter('entree'); P.entree.sale = true; presse(); reveil(); }
+function teinter(k) { const p = P[k]; for (const g of k === 'entree' ? ['entree', ...PORTES.map((_, i) => 'porte' + i)] : [k]) { M[g].uniforms.ext.value = coul(p.ext); M[g].uniforms.inte.value = coul(p.int); } if (p.volet >= 0) VOL[p.volet].mat.uniforms.ext.value = coul(p.ext); reveil(); }
+
+// ---------- fiche ----------
+const el = (t, x = {}, ...c) => { const e = document.createElement(t); for (const [k, v] of Object.entries(x)) k in e ? e[k] = v : e.setAttribute(k, v); e.append(...c); return e; };
+function presse() { $('g_ouvrir').setAttribute('aria-pressed', Object.values(P).every(p => p.fixe || p.c)); $('g_volets').setAttribute('aria-pressed', VOL.every(v => v.c)); $('g_soir').setAttribute('aria-pressed', nuit); if (fiche && P[fiche]) remplir(); }
+function remplir() {
+  const k = fiche, p = P[k], bt = (t, on, f) => { const b = el('button', { textContent: t, onclick: f }); if (on !== null) b.setAttribute('aria-pressed', !!on); return b; }, A = el('div', { className: 'rang' });
+  $('f_t').textContent = p.nom;
+  if (!p.fixe) { if (!p.seul) A.append(bt(p.c === 1 ? 'Refermer' : 'Ouvrir', p.c === 1, () => mode(k, p.c === 1 ? 0 : 1))); if (p.bascule !== undefined) A.append(bt('Basculer', p.c === 2, () => mode(k, p.c === 2 ? 0 : 2))); }
+  if (k === 'pf') A.append(bt('Moustiquaire', p.cm, () => { p.cm = p.cm ? 0 : 1; presse(); reveil(); }));
+  if (p.volet >= 0) A.append(bt('Volet', VOL[p.volet].c, () => { volet(p.volet, !VOL[p.volet].c); if (VOL[p.volet].c) dire(VOLET, 4000); }));
+  if (p.porte) A.append(bt('Modèle : ' + PORTES[modele], null, () => changerPorte((modele + 1) % PORTES.length)));
+  const cote = () => p.int0 !== p.ext0 && N[k].g.worldToLocal(cam.position.clone()).y < 0 ? 'int' : 'ext', rang = () => Math.max(0, TEINTES.findIndex(x => x[1] === p[cote()])), n = rang(); // PVC bicolore : on change le côté qu'on regarde
+  const tb = bt('Teinte', null, () => { const c = cote(), h = TEINTES[(rang() + 1) % TEINTES.length][1], deux = p.ext0 === p.int0; p[c] = h; if (deux) p.int = p.ext = h; p.essai = 1; teinter(k); remplir(); }); tb.className = 'pot'; tb.style.setProperty('--c', '#' + TEINTES[n][1]); tb.title = TEINTES[n][0]; tb.setAttribute('aria-label', 'Autre teinte. Teinte montrée : ' + TEINTES[n][0]); A.append(tb, bt('Un projet ?', null, contact));
+  $('f_c').replaceChildren(el('p', { textContent: p.txt }), A); if (p.essai) $('f_c').append(el('small', { textContent: TEINTES[n][0] + ', teinte indicative à l’écran.' }));
+}
+function contact() { bulle(null); fiche = 'c'; $('f_t').textContent = 'Un projet ?'; $('f_c').replaceChildren(el('p', { textContent: 'Construction ou rénovation, parlons de vos menuiseries.' }), el('a', { href: 'tel:+33665364516', textContent: '06 65 36 45 16' }), el('a', { href: '../contact.html#devis', textContent: 'Demander un devis gratuit' }), el('a', { href: '../', textContent: 'Retour au site' }), el('p', { textContent: 'Sébastien Loyez. Fabrication et pose : Fourtech+' })); reveil(); }
+function montrer(k) { bulle(null); fiche = k; $('fiche').classList.toggle('la', !!k); document.body.classList.toggle('fiche', !!k); if (P[k]) remplir(); reveil(); }
+function bulle(q) { bul = q; if (q) { const [a, b] = P[q.k].pts[q.i]; vus.add(q.k + q.i); $('bulle').replaceChildren(el('b', { textContent: a }), b); } else $('bulle').style.visibility = 'hidden'; reveil(); }
+
+// ---------- points dorés ----------
+const vus = new Set(), PTS = [], ray = new T.Raycaster(), OCC = ['murs', 'facades', 'plafond', 'toit'].map(n => maille[n]).filter(Boolean);
+for (const [k, p] of Object.entries(P)) {
+  const r = N[k].g, add = (i, t, u, v, n) => { const poi = n === 'poi' && N[`${k}.poi${p.i}`], par = poi ? poi.g.parent : (k === 'ug' && Math.abs(u) < .49 && v > .1 ? N[u < 0 ? 'ug.mg' : 'ug.md'].g : k === 'vg' && u > .1 && v > .1 && v < .9 ? N['vg.m'].g : k === 'pan' && v > .1 && Math.abs(u) < .9 ? N['pan.v' + borne(Math.floor((u + 1) * 2.5), 0, 4)].g : r), l = V3(p.mil.x + u * p.demi, 0, 0), w = r.localToWorld(l.clone()); w.z = p.bas + v * (p.haut - p.bas);
+    const a = poi ? poi.g.position.clone() : par.worldToLocal(w.clone()), b = el('button', { onclick: e => { if (i < 0) { montrer(k); approcher(k); } else bulle(bul === q && e.pointerType !== 'mouse' ? null : q); }, onpointerenter: e => { if (i >= 0 && e.pointerType === 'mouse') bulle(q); } }), q = { k, i, par, a, b, r, w: V3(0, 0, 0), poi: !!poi }; b.setAttribute('aria-label', (i < 0 ? 'Voir ' : p.nom + ' : ') + t); if (i < 0) { b.className = 'loin'; b.append(el('span', { textContent: t })); } b.style.visibility = 'hidden'; $('points').append(b); PTS.push(q); };
+  add(-1, p.nom.split(',')[0].replace('Fenêtre ', '').replace('Porte d’entrée Genesis 75', 'Porte d’entrée'), 0, .62); p.pts.forEach((q, i) => add(i, q[0], q[2], q[3], q[4]));
+}
+function approcher(k) { if (vue !== 'marche') choisir('marche'); const c = BOITE[k].getCenter(V3(0, 0, 0)), r = N[k].g, l = r.worldToLocal(V3(O.x, O.y, 0)), d = Math.min(3.1, 1.5 + P[k].demi), s = Math.sign(l.y) || -1; for (const e of [d, d * .75, d * .55, 1.1]) { const q = r.localToWorld(V3(P[k].mil.x, s * e, 0)); if (libre(q.x, q.y)) { va(q.x, q.y, Math.atan2(c.x - q.x, c.y - q.y), -.1); return; } } but = { l: Math.atan2(c.x - O.x, c.y - O.y), t: -.05 }; reveil(); }
+function proche() { if (fiche && P[fiche]) return fiche; let m = 3.4, r = null; for (const k of Object.keys(P)) { const c = BOITE[k].getCenter(V3(0, 0, 0)), d = Math.hypot(c.x - O.x, c.y - O.y) - P[k].demi * .5; if (d < m && Math.cos(Math.atan2(c.x - O.x, c.y - O.y) - O.l) > .45) { m = d; r = k; } } return r; }
+let tVis = 0, entre = false;
+function points(t) {
+  const pr = vue === 'marche' ? proche() : null, w = innerWidth, h = innerHeight, test = t - tVis > 140, loin = []; if (test) tVis = t; const dv = V3(0, 0, 0);
+  for (const q of PTS) {
+    let ok = vue === 'marche' && entre && (q.i < 0 ? q.k !== pr && !fiche : q.k === pr);
+    if (ok) {
+      q.w.copy(q.a); q.par.localToWorld(q.w); const cy = q.r.worldToLocal(dv.copy(cam.position)).y; if (!q.poi) { const n = q.r.localToWorld(V3(0, Math.sign(cy) * .06, 0)).sub(q.r.localToWorld(V3(0, 0, 0))); q.w.add(n); }
+      const d = q.w.distanceTo(cam.position); ok = d < (q.i < 0 ? 13 : 9) && d > .35; if (ok && test) { ray.set(cam.position, dv.copy(q.w).sub(cam.position).normalize()); ray.far = d - .12; q.cache = ray.intersectObjects(OCC, false).length > 0; ray.far = Infinity; } ok = ok && !q.cache;
+      const s = dv.copy(q.w).project(cam); ok = ok && s.z < 1 && Math.abs(s.x) < .97 && Math.abs(s.y) < .95; if (ok) { const X = (s.x + 1) / 2 * w, Y = (1 - s.y) / 2 * h; q.b.style.transform = `translate(${X}px,${Y}px)`; if (q.i < 0) loin.push([d, X, Y, q.b]); if (q === bul) { const e = $('bulle'), l = e.offsetWidth, H = e.offsetHeight; e.style.transform = `translate(${borne(X - l / 2, 8, w - l - 8)}px,${Y - H - 14 < 66 ? Y + 14 : Y - H - 14}px)`; } }
+    }
+    q.b.style.visibility = ok ? 'visible' : 'hidden'; if (q.i >= 0) { q.b.classList.toggle('vu', vus.has(q.k + q.i)); q.b.classList.toggle('la', bul === q); if (bul === q) $('bulle').style.visibility = ok ? 'visible' : 'hidden'; }
+  }
+  loin.sort((a, b) => a[0] - b[0]).forEach((a, i) => { if (loin.slice(0, i).some(b => b[3].style.visibility === 'visible' && Math.abs(a[1] - b[1]) < 130 && Math.abs(a[2] - b[2]) < 46)) a[3].style.visibility = 'hidden'; });      // deux noms ne se chevauchent jamais : le plus proche gagne
+}
+
+// ---------- toucher ----------
+function vise(px, py) {
+  ray.setFromCamera(new T.Vector2(px / innerWidth * 2 - 1, 1 - py / innerHeight * 2), cam); const p = V3(0, 0, 0), o = ray.ray.origin; let m = 9e9, r = null; ray.far = Infinity;
+  for (const x of ray.intersectObjects(OCC.filter(q => q.visible), false).slice(0, 1)) m = x.distance;
+  for (const k of Object.keys(P)) { const b = BOITE[k]; if (ray.ray.intersectBox(b, p)) { const d = p.distanceTo(o); if (d < m + .25) { const g = P[k].gap && P[k].ouv > .85 && !(VOL[P[k].volet]?.v > .2) && dans(SEUILS.find(s => s.k === k).g, p.x, p.y) && p.z < 2.05; if (!g) { m = d; r = { k }; } } } }
+  PI_.forEach((q, i) => { if (q.boite && ray.ray.intersectBox(q.boite, p) && q.v < .5) { const d = p.distanceTo(o); if (d < m + .1) { m = d; r = { int: i }; } } });
+  const z = ray.ray.direction.z; if (z < -.01) { const s = (-.04 - o.z) / z, q = o.clone().addScaledVector(ray.ray.direction, s); if (s < m && s < 40) r = { k: 'sol', p: q }; }
+  return r;
+}
+function touche(x, y) {
+  if (bul) bulle(null);
+  const r = vise(x, y); if (!r) return;
+  if (r.int !== undefined) { PI_[r.int].c = 1; reveil(); return; }
+  if (r.k === 'sol') { if (vue !== 'marche') { if (libre(r.p.x, r.p.y)) { O.x = r.p.x; O.y = r.p.y; O.t = -.05; O.z = 1.58 + solZ(O.x, O.y); choisir('marche'); } } else { if (fiche) montrer(null); va(r.p.x, r.p.y); } return; }
+  if (vue !== 'marche') { mode(r.k, P[r.k].c ? 0 : 1); montrer(r.k); return; }
+  if (Math.hypot(...BOITE[r.k].getCenter(V3(0, 0, 0)).sub(cam.position).toArray()) > 6.5) { montrer(r.k); approcher(r.k); return; }
+  mode(r.k, P[r.k].c ? 0 : 1); montrer(r.k);
+}
+const c = $('vue'), doigts = new Map(); let bouge = 0, ecart = 0;
+c.addEventListener('pointerdown', e => { c.setPointerCapture(e.pointerId); doigts.set(e.pointerId, [e.clientX, e.clientY]); if (doigts.size === 1) bouge = 0; else bouge = 99; ecart = 0; c.classList.add('prise'); c.focus({ preventScroll: true }); reveil(); });
+c.addEventListener('pointermove', e => {
+  const d = doigts.get(e.pointerId); if (!d) { if (e.pointerType === 'mouse') { const r = vise(e.clientX, e.clientY); c.classList.toggle('main', !!r); } return; }
+  const x = e.clientX - d[0], y = e.clientY - d[1]; bouge += Math.abs(x) + Math.abs(y); d[0] = e.clientX; d[1] = e.clientY; if (bouge < 6) return;
+  if (doigts.size === 2) { const [a, b] = [...doigts.values()], n = Math.hypot(a[0] - b[0], a[1] - b[1]); if (ecart && vue === 'maquette') orb.r = borne(orb.r * ecart / n, .4, 1.5); ecart = n; }
+  else if (vue === 'marche') { const k = cam.fov / innerHeight * rad * 1.25; O.l = angle(O.l - x * k); O.t = borne(O.t + y * k, -1.2, 1.1); but = null; }
+  else if (vue === 'maquette') { orb.l -= x * .006; orb.h = borne(orb.h + y * .005, .2, 1.45); }
+  reveil();
+});
+const lache = e => { if (!doigts.delete(e.pointerId)) return; c.classList.remove('prise'); if (e.type === 'pointerup' && bouge < 8 && !doigts.size) touche(e.clientX, e.clientY); };
+c.addEventListener('pointerup', lache); c.addEventListener('pointercancel', lache);
+c.addEventListener('wheel', e => { e.preventDefault(); if (vue === 'maquette') { orb.r = borne(orb.r * (1 + e.deltaY * .001), .4, 1.5); reveil(); } }, { passive: false });
+const T_ = { KeyW: 1, KeyS: 1, KeyA: 1, KeyD: 1, ArrowUp: 1, ArrowDown: 1, ArrowLeft: 1, ArrowRight: 1 };
+addEventListener('keydown', e => { if (e.code === 'Escape') { montrer(null); return; } if (T_[e.code] && vue === 'marche' && !e.ctrlKey && !e.metaKey) { touches.add(e.code); e.preventDefault(); reveil(); } });
+addEventListener('keyup', e => touches.delete(e.code)); addEventListener('blur', () => touches.clear());
+const mj = $('manche'), boule = mj.firstElementChild, manche = e => { const b = mj.getBoundingClientRect(); let x = (e.clientX - b.left - 52) / 40, y = (e.clientY - b.top - 52) / 40; const n = Math.max(1, Math.hypot(x, y)); man.x = x / n; man.y = -y / n; boule.style.transform = `translate(${man.x * 34}px,${-man.y * 34}px)`; reveil(); };
+mj.addEventListener('pointerdown', e => { mj.setPointerCapture(e.pointerId); manche(e); }); mj.addEventListener('pointermove', e => mj.hasPointerCapture(e.pointerId) && manche(e));
+for (const t of ['pointerup', 'pointercancel']) mj.addEventListener(t, () => { man.x = man.y = 0; boule.style.transform = ''; });
+$('g_ouvrir').onclick = () => { const v = !Object.values(P).every(p => p.fixe || p.c); for (const k of Object.keys(P)) mode(k, v ? 1 : 0); };
+$('g_volets').onclick = () => { const v = !VOL.every(q => q.c); VOL.forEach((_, i) => volet(i, v)); if (v) dire(VOLET, 7000); };
+$('g_soir').onclick = () => passerSoir(!nuit);
+for (const b of $('vues').children) b.onclick = () => choisir(b.dataset.v);
+for (const [n, x, y, l, t] of LIEUX) $('lieux').append(el('button', { textContent: n, onclick: () => { if (vue !== 'marche') choisir('marche'); if (fiche) montrer(null); if (Math.hypot(x - O.x, y - O.y) > 9) { figer(); Object.assign(O, { x, y, l, t, z: 1.58 + solZ(x, y) }); route = []; but = null; reveil(); } else va(x, y, l, t); } }));
+$('fermer').onclick = () => montrer(null);
+
+// ---------- petit plan ----------
+const mc = $('mini'), mx = mc.getContext('2d');
+function mini() {
+  const w = mc.clientWidth, h = mc.clientHeight; if (!w) return; const r = Math.min(2, devicePixelRatio); if (mc.width !== w * r) { mc.width = w * r; mc.height = h * r; } mx.setTransform(r, 0, 0, r, 0, 0); mx.clearRect(0, 0, w, h);
+  const k = Math.min((w - 16) / 15.4, (h - 16) / 12.8), X = x => 8 + (x + .8) * k, Y = y => h - 8 - (y + 3.6) * k, re = (x0, x1, y0, y1, f) => { mx.fillStyle = f; mx.fillRect(X(x0), Y(y1), (x1 - x0) * k, (y1 - y0) * k); };
+  re(9.4, 14.4, 0, 5, '#9c5f36'); re(-.6, 9.4, -3.2, 0, '#b9b2a4'); re(.36, 9.04, .36, 8.64, '#e9dfcf'); re(9.04, 14.04, 5.36, 8.64, '#e9dfcf');
+  mx.strokeStyle = '#6d6a62'; mx.lineWidth = 1.5; mx.beginPath(); for (const [a, b, x, y] of [[0, 5.45, 9, 5.45], [4.65, 5.45, 4.65, 9], [6.75, 5.45, 6.75, 9]]) { mx.moveTo(X(a), Y(b)); mx.lineTo(X(x), Y(y)); } mx.stroke();
+  mx.strokeStyle = '#fbf6ec'; mx.lineWidth = 2.5; mx.beginPath(); for (const [i, q] of [[0, 0], [9.2, 0], [9.2, 5.2], [14.2, 5.2], [14.2, 8.8], [0, 8.8], [0, 0]].entries()) i ? mx.lineTo(X(q[0]), Y(q[1])) : mx.moveTo(X(q[0]), Y(q[1])); mx.stroke();
+  for (const s of SEUILS) if (s.k) { const o = P[s.k].c, z = s.z; mx.strokeStyle = o ? '#e3bd72' : '#5f8794'; mx.lineWidth = 3; mx.beginPath(); if (z[1] - z[0] > z[3] - z[2]) { const y = (z[2] + z[3]) / 2; mx.moveTo(X(z[0]), Y(y)); mx.lineTo(X(z[1]), Y(y)); } else { const x = (z[0] + z[1]) / 2; mx.moveTo(X(x), Y(z[2])); mx.lineTo(X(x), Y(z[3])); } mx.stroke(); }
+  mx.save(); mx.translate(borne(X(O.x), 4, w - 4), borne(Y(O.y), 4, h - 4)); mx.rotate(O.l); mx.fillStyle = 'rgba(227,189,114,.5)'; mx.beginPath(); mx.moveTo(0, 0); mx.arc(0, 0, 22, -Math.PI / 2 - .55, -Math.PI / 2 + .55); mx.fill(); mx.fillStyle = '#15262e'; mx.beginPath(); mx.arc(0, 0, 6, 0, 7); mx.fill(); mx.fillStyle = '#e3bd72'; mx.beginPath(); mx.arc(0, 0, 4.2, 0, 7); mx.fill(); mx.restore();
+}
+
+// ---------- boucle : on ne dessine que si quelque chose bouge ----------
+let encore = 0, pas = 0; const reveil = () => { encore = 12; if (!pas) { pas = 1; dernier = performance.now(); requestAnimationFrame(tour); } };
+function taille() { const w = innerWidth, h = innerHeight; R.setSize(w, h, false); cam.aspect = w / h; reveil(); } addEventListener('resize', taille);
+function devant(p) { for (const s of SEUILS) if (s.g && !passe(s)) { const n = Math.max(1, Math.ceil(Math.hypot(p.x - O.x, p.y - O.y) / .1)); for (let i = 0; i <= Math.min(n, 14); i++) if (dans(s.z, O.x + (p.x - O.x) * i / n, O.y + (p.y - O.y) * i / n)) return s; } return null; }
+function tour(t) {
+  const dt = Math.max(0, Math.min(.05, (t - dernier) / 1000)); dernier = t; U.temps.value += dt; if (anime(dt)) encore = 12;
+  if (vue === 'marche') {
+    let f = (touches.has('KeyW') || touches.has('ArrowUp')) - (touches.has('KeyS') || touches.has('ArrowDown')) + man.y, g = touches.has('KeyD') - touches.has('KeyA') + man.x; const tourne = touches.has('ArrowRight') - touches.has('ArrowLeft');
+    if (tourne) { O.l = angle(O.l + tourne * dt * 1.5); but = null; encore = 12; }
+    let vx = 0, vy = 0; if (f || g) { route = []; but = null; const n = Math.max(1, Math.hypot(f, g)); vx = (Math.sin(O.l) * f + Math.cos(O.l) * g) / n * 1.6; vy = (Math.cos(O.l) * f - Math.sin(O.l) * g) / n * 1.6; const s = devant({ x: O.x + vx * .3, y: O.y + vy * .3 }); if (s?.i !== undefined) PI_[s.i].c = 1; }
+    else if (route.length) {
+      const p = route[0], d = Math.hypot(p.x - O.x, p.y - O.y), s = devant(p); encore = 12;
+      if (s) { if (s.k) { if (P[s.k].c !== 1) mode(s.k, 1); if (P[s.k].cm) { P[s.k].cm = 0; dire('La moustiquaire remonte pour vous laisser passer'); } if (P[s.k].volet >= 0) VOL[P[s.k].volet].c = 0; } else PI_[s.i].c = 1; }
+      else if (d < .08) route.shift(); else { const v = Math.min(2.1, d * 4 + .3 + (route.length > 1 ? 1 : 0)); vx = (p.x - O.x) / d * v; vy = (p.y - O.y) / d * v; }
+      if (route.length && !s) { const q = angle((but && route.length < 2 && d < 1.6 ? but.l : d > .5 ? Math.atan2(p.x - O.x, p.y - O.y) : O.l) - O.l); if (but || route.length > 1) O.l = angle(O.l + q * Math.min(1, dt * 3)); }
+    } else if (but) { const q = angle(but.l - O.l), r = but.t - O.t; O.l = angle(O.l + q * Math.min(1, dt * 4)); O.t += r * Math.min(1, dt * 4); encore = 12; if (Math.abs(q) < .004 && Math.abs(r) < .004) but = null; }
+    const kk = Math.min(1, dt * 9); vit.x += (vx - vit.x) * kk; vit.y += (vy - vit.y) * kk;
+    if (Math.abs(vit.x) + Math.abs(vit.y) > .004) { encore = 12; const x = O.x + vit.x * dt, y = O.y + vit.y * dt; if (!libre(O.x, O.y) || libre(x, y) || route.length) { O.x = x; O.y = y; } else if (libre(x, O.y)) O.x = x; else if (libre(O.x, y)) O.y = y; else { const s = devant({ x: O.x + vit.x * .3, y: O.y + vit.y * .3 }); if (s?.k && t - (s.dit || 0) > 6000) { s.dit = t; dire('Touchez la menuiserie pour l’ouvrir'); } } }
+    const z = 1.58 + solZ(O.x, O.y); if (Math.abs(z - O.z) > .001) { O.z += (z - O.z) * Math.min(1, dt * 8); encore = 12; }
+  }
+  poser(); R.render(S, cam); mini(); points(t); if (encore-- > 0) requestAnimationFrame(tour); else pas = 0;
+}
+for (const k of Object.keys(P)) { P[k].ext0 = P[k].ext; P[k].int0 = P[k].int; teinter(k); }
+choisir('marche', true); presse(); taille(); anime(0); R.compile(S, cam); poser(); R.render(S, cam);
+$('entrer').disabled = false; $('entrer').classList.add('pret'); $('entrer').style.setProperty('--p', 1); $('e_t').textContent = 'Entrer';
+$('entrer').onclick = () => { entre = true; $('accueil').classList.add('non'); O.z = 1.465; reveil(); c.focus({ preventScroll: true }); setTimeout(() => dire(TEL ? 'Glissez pour regarder, touchez le sol pour avancer, touchez la porte pour l’ouvrir' : 'Glissez pour regarder, cliquez le sol pour avancer, cliquez la porte pour l’ouvrir', 7000), 700); };
+self.VISITE = { O, P, VOL, PI_, orb, poser, reveil, choisir, va, R, S, cam, tour, libre, N, M, TX, maille, montrer, mode, passerSoir, changerPorte, SEUILS, BOITE };
+}
+</script>
+<script data-goatcounter="https://sl-distribution.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>
