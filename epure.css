@@ -185,3 +185,7 @@ html{scroll-snap-type:none!important}
 .appel a{border-radius:99px!important}
 .appel .tel{background:var(--encre)!important}.appel .dev{color:var(--encre)!important;border-color:var(--encre)!important}
 @media(max-width:760px){footer.pied{padding-bottom:110px}}
+
+/* sept entrées depuis l'onglet Visite 3D (25/12/2026) : une seule ligne sur les petits ordinateurs */
+.tete li{white-space:nowrap}
+@media(min-width:1001px) and (max-width:1180px){.tete{gap:18px}.tete ul{gap:15px;font-size:14.5px}.tete .cta{font-size:14.5px;padding:10px 15px}}
