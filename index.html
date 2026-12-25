@@ -34,6 +34,15 @@
   .hero-golf .contenu{padding-top:26px;padding-bottom:34px}
   .hero-golf .contenu>*{max-width:none}
 }
+</style><style>/* arrivée sur le site : la fenêtre s'ouvre, on passe à travers */
+#arrivee{position:fixed;inset:0;z-index:9999;overflow:hidden;background:#0f3346;cursor:pointer}
+#arrivee.vitre{background:none}
+#arrivee img,#arrivee canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+#arrivee p{position:absolute;left:0;right:0;bottom:4.5vh;margin:0;text-align:center;color:#f2e3c6;font-size:15px;letter-spacing:.24em;text-transform:uppercase;transition:opacity .35s}
+#arrivee.part p,#arrivee.part button{opacity:0}
+#arrivee button{position:absolute;right:20px;top:18px;font:inherit;font-size:14px;color:#fff;background:rgba(8,26,40,.5);border:1px solid rgba(255,255,255,.4);border-radius:5px;padding:9px 14px;cursor:pointer;transition:opacity .3s}
+html.arrivee,html.arrivee body{overflow:hidden}
+@media(max-width:760px){#arrivee p{font-size:12px;bottom:14vh}}
 </style><style>/* Section « La technique, en coupe » — sous la photo d'accueil (décision du 20/10/2026) */
 .coupe-tech{--nuit:#0c2739;--or:#e8c88a;position:relative;overflow:hidden;color:#fff;padding:54px 0 46px;
   background:radial-gradient(110% 90% at 30% 35%,#1b5378 0%,#123a55 42%,var(--nuit) 82%);border-bottom:1px solid rgba(232,200,138,.35)}
@@ -106,6 +115,44 @@
 .coupe-tech.pret .apercu-ct{display:none}</style>
 </head>
 <body>
+<script>/* Vidéo « couleur en haut, masque en bas » recomposée en WebGL : l'ouverture est réellement transparente, le site est derrière.
+   Une fois par visite. Au moindre souci (lecture refusée, réseau lent, pas de WebGL) on entre directement sur le site. */
+(function () {
+  var vu = false, n = navigator.connection; try { vu = sessionStorage.getItem('sl-intro') === '1'; } catch (e) { }
+  if (vu || (n && n.saveData) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var f = 'video/fenetre-' + (innerWidth / innerHeight < .9 ? 'tel' : 'pc'), h = document.documentElement, b = document.createElement('div'), fini = false, lu = false, gl, garde;
+  b.id = 'arrivee'; b.setAttribute('aria-hidden', 'true');
+  b.innerHTML = '<img src="' + f + '.jpg?v=8e39a262" alt=""><canvas></canvas><p>S\u00e9bastien Loyez \u00b7 Menuiseries</p><button type="button" tabindex="-1">Passer</button>';
+  document.body.insertBefore(b, document.body.firstChild); h.classList.add('arrivee');
+  var c = b.querySelector('canvas'), im = b.querySelector('img'), v = document.createElement('video');
+  function entrer() { if (window.__chantier) { var g = window.__chantier; window.__chantier = null; g(); } }
+  function finir() { if (fini) return; fini = true; clearTimeout(garde); h.classList.remove('arrivee'); entrer(); b.remove(); v.pause(); v.removeAttribute('src'); v.load(); ['wheel', 'touchmove', 'keydown'].forEach(function (e) { removeEventListener(e, passer); }); }
+  function passer(e) { if (e.type === 'keydown' && e.key !== 'Escape' && e.key !== 'Enter' && e.key !== ' ') return; finir(); }
+  window.__arrivee = true; b.addEventListener('click', finir);
+  addEventListener('wheel', passer, { passive: true }); addEventListener('touchmove', passer, { passive: true }); addEventListener('keydown', passer);
+  try {
+    gl = c.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false }); if (!gl) return finir();
+    var p = gl.createProgram(), s = function (t, x) { var o = gl.createShader(t); gl.shaderSource(o, x); gl.compileShader(o); gl.attachShader(p, o); };
+    s(gl.VERTEX_SHADER, 'attribute vec2 a;varying vec2 u;void main(){u=a*.5+.5;gl_Position=vec4(a,0.,1.);}');
+    s(gl.FRAGMENT_SHADER, 'precision highp float;varying vec2 u;uniform sampler2D t;uniform float y;void main(){float v=(1.-u.y);vec3 c=texture2D(t,vec2(u.x,clamp(v,y,1.-y)*.5)).rgb;float m=smoothstep(.05,.95,texture2D(t,vec2(u.x,.5+clamp(v,y,1.-y)*.5)).g);gl_FragColor=vec4(c*m,m);}');
+    gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) return finir(); gl.useProgram(p);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.bindAttribLocation(p, 0, 'a'); gl.vertexAttribPointer(gl.getAttribLocation(p, 'a'), 2, gl.FLOAT, false, 0, 0);
+    gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]].forEach(function (k) { gl.texParameteri(gl.TEXTURE_2D, k[0], k[1]); });
+  } catch (e) { return finir(); }
+  function image() {
+    if (fini) return;
+    if (v.readyState >= 2 && v.currentTime > 0) {
+      if (!lu) { lu = true; clearTimeout(garde); garde = setTimeout(finir, 7000); try { sessionStorage.setItem('sl-intro', '1'); } catch (e) { } c.width = v.videoWidth; c.height = v.videoHeight / 2; gl.viewport(0, 0, c.width, c.height); gl.uniform1f(gl.getUniformLocation(p, 'y'), 1.5 / c.height); }
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, v); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      if (im) { im.remove(); im = null; b.classList.add('vitre'); }
+      if (v.currentTime > 1.2) b.classList.add('part'); if (v.currentTime > 1.85) entrer();
+    }
+    requestAnimationFrame(image);
+  }
+  v.muted = true; v.playsInline = true; v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.preload = 'auto'; v.addEventListener('ended', finir); v.addEventListener('error', finir);
+  garde = setTimeout(finir, 3500); v.src = f + '.mp4?v=8e39a262'; var j = v.play(); if (j && j.catch) j.catch(finir); image();
+})();
+</script>
 <nav class="principale"><svg class="vitrage" viewBox="0 0 1400 66" preserveAspectRatio="none" aria-hidden="true"><g class="cadres" stroke="#e8c88a" stroke-opacity=".18" stroke-width="2" fill="none"><g><path class="trait" pathLength="1" d="M0 0H175V66H0Z"/><path class="pointe" pathLength="1" d="M0 0H175V66H0Z"/></g><g><path class="trait" pathLength="1" d="M175 0H350V66H175Z"/><path class="pointe" pathLength="1" d="M175 0H350V66H175Z"/></g><g><path class="trait" pathLength="1" d="M350 0H525V66H350Z"/><path class="pointe" pathLength="1" d="M350 0H525V66H350Z"/></g><g><path class="trait" pathLength="1" d="M525 0H700V66H525Z"/><path class="pointe" pathLength="1" d="M525 0H700V66H525Z"/></g><g><path class="trait" pathLength="1" d="M700 0H875V66H700Z"/><path class="pointe" pathLength="1" d="M700 0H875V66H700Z"/></g><g><path class="trait" pathLength="1" d="M875 0H1050V66H875Z"/><path class="pointe" pathLength="1" d="M875 0H1050V66H875Z"/></g><g><path class="trait" pathLength="1" d="M1050 0H1225V66H1050Z"/><path class="pointe" pathLength="1" d="M1050 0H1225V66H1050Z"/></g><g><path class="trait" pathLength="1" d="M1225 0H1400V66H1225Z"/><path class="pointe" pathLength="1" d="M1225 0H1400V66H1225Z"/></g></g><g class="trace" stroke="#e8c88a" stroke-opacity=".15" stroke-width="1.4" fill="none"><g><path class="trait" pathLength="1" d="M0.0 33.0 87.5 0.0 175.0 33.0 87.5 66.0 0.0 33.0"/><path class="pointe" pathLength="1" d="M0.0 33.0 87.5 0.0 175.0 33.0 87.5 66.0 0.0 33.0"/></g><g><path class="trait" pathLength="1" d="M262.5 0.0 262.5 66.0 M175.0 21.1 350.0 21.1"/><path class="pointe" pathLength="1" d="M262.5 0.0 262.5 66.0 M175.0 21.1 350.0 21.1"/></g><g><path class="trait" pathLength="1" d="M350.0 66.0 350.6 59.7 352.5 53.6 355.7 47.6 360.0 41.9 365.5 36.5 372.0 31.6 379.5 27.1 387.8 23.3 396.8 20.0 406.5 17.5 416.6 15.6 427.0 14.5 437.5 14.1 448.0 14.5 458.4 15.6 468.5 17.5 478.2 20.0 487.2 23.3 495.5 27.1 503.0 31.6 509.5 36.5 515.0 41.9 519.3 47.6 522.5 53.6 524.4 59.7 525.0 66.0 M395.5 66.0 395.8 63.0 396.7 60.0 398.2 57.2 400.3 54.4 402.9 51.8 406.1 49.5 409.6 47.3 413.6 45.5 418.0 43.9 422.6 42.7 427.4 41.8 432.4 41.3 437.5 41.1 442.6 41.3 447.6 41.8 452.4 42.7 457.0 43.9 461.4 45.5 465.4 47.3 468.9 49.5 472.1 51.8 474.7 54.4 476.8 57.2 478.3 60.0 479.2 63.0 479.5 66.0 M437.5 66.0 361.7 40.0 M437.5 66.0 393.7 21.0 M437.5 66.0 437.5 14.1 M437.5 66.0 481.2 21.0 M437.5 66.0 513.3 40.0"/><path class="pointe" pathLength="1" d="M350.0 66.0 350.6 59.7 352.5 53.6 355.7 47.6 360.0 41.9 365.5 36.5 372.0 31.6 379.5 27.1 387.8 23.3 396.8 20.0 406.5 17.5 416.6 15.6 427.0 14.5 437.5 14.1 448.0 14.5 458.4 15.6 468.5 17.5 478.2 20.0 487.2 23.3 495.5 27.1 503.0 31.6 509.5 36.5 515.0 41.9 519.3 47.6 522.5 53.6 524.4 59.7 525.0 66.0 M395.5 66.0 395.8 63.0 396.7 60.0 398.2 57.2 400.3 54.4 402.9 51.8 406.1 49.5 409.6 47.3 413.6 45.5 418.0 43.9 422.6 42.7 427.4 41.8 432.4 41.3 437.5 41.1 442.6 41.3 447.6 41.8 452.4 42.7 457.0 43.9 461.4 45.5 465.4 47.3 468.9 49.5 472.1 51.8 474.7 54.4 476.8 57.2 478.3 60.0 479.2 63.0 479.5 66.0 M437.5 66.0 361.7 40.0 M437.5 66.0 393.7 21.0 M437.5 66.0 437.5 14.1 M437.5 66.0 481.2 21.0 M437.5 66.0 513.3 40.0"/></g><g><path class="trait" pathLength="1" d="M568.2 16.7 656.8 16.7 656.8 49.3 568.2 49.3 568.2 16.7 M568.2 16.7 525.0 0.0 M656.8 16.7 700.0 0.0 M568.2 49.3 525.0 66.0 M656.8 49.3 700.0 66.0 M525.0 33.0 568.2 33.0 M656.8 33.0 700.0 33.0"/><path class="pointe" pathLength="1" d="M568.2 16.7 656.8 16.7 656.8 49.3 568.2 49.3 568.2 16.7 M568.2 16.7 525.0 0.0 M656.8 16.7 700.0 0.0 M568.2 49.3 525.0 66.0 M656.8 49.3 700.0 66.0 M525.0 33.0 568.2 33.0 M656.8 33.0 700.0 33.0"/></g><g><path class="trait" pathLength="1" d="M819.0 33.0 818.7 35.9 817.5 38.7 815.6 41.4 813.0 43.9 809.8 46.1 806.0 48.0 801.8 49.5 797.2 50.6 792.4 51.3 787.5 51.5 782.6 51.3 777.8 50.6 773.2 49.5 769.0 48.0 765.2 46.1 762.0 43.9 759.4 41.4 757.5 38.7 756.3 35.9 756.0 33.0 756.3 30.1 757.5 27.3 759.4 24.6 762.0 22.1 765.2 19.9 769.0 18.0 773.2 16.5 777.8 15.4 782.6 14.7 787.5 14.5 792.4 14.7 797.2 15.4 801.8 16.5 806.0 18.0 809.8 19.9 813.0 22.1 815.6 24.6 817.5 27.3 818.7 30.1 819.0 33.0 M700.0 33.0 756.0 33.0 M819.0 33.0 875.0 33.0 M787.5 0.0 787.5 14.5 M787.5 51.5 787.5 66.0"/><path class="pointe" pathLength="1" d="M819.0 33.0 818.7 35.9 817.5 38.7 815.6 41.4 813.0 43.9 809.8 46.1 806.0 48.0 801.8 49.5 797.2 50.6 792.4 51.3 787.5 51.5 782.6 51.3 777.8 50.6 773.2 49.5 769.0 48.0 765.2 46.1 762.0 43.9 759.4 41.4 757.5 38.7 756.3 35.9 756.0 33.0 756.3 30.1 757.5 27.3 759.4 24.6 762.0 22.1 765.2 19.9 769.0 18.0 773.2 16.5 777.8 15.4 782.6 14.7 787.5 14.5 792.4 14.7 797.2 15.4 801.8 16.5 806.0 18.0 809.8 19.9 813.0 22.1 815.6 24.6 817.5 27.3 818.7 30.1 819.0 33.0 M700.0 33.0 756.0 33.0 M819.0 33.0 875.0 33.0 M787.5 0.0 787.5 14.5 M787.5 51.5 787.5 66.0"/></g><g><path class="trait" pathLength="1" d="M875.0 0.0 962.5 22.4 M1050.0 0.0 962.5 22.4 M962.5 22.4 962.5 43.6 M962.5 43.6 875.0 66.0 M962.5 43.6 1050.0 66.0"/><path class="pointe" pathLength="1" d="M875.0 0.0 962.5 22.4 M1050.0 0.0 962.5 22.4 M962.5 22.4 962.5 43.6 M962.5 43.6 875.0 66.0 M962.5 43.6 1050.0 66.0"/></g><g><path class="trait" pathLength="1" d="M1087.9 66.0 1088.3 62.5 1089.4 59.1 1091.2 55.7 1093.6 52.5 1096.7 49.5 1100.4 46.7 1104.6 44.3 1109.3 42.1 1114.5 40.3 1119.9 38.8 1125.6 37.8 1131.5 37.2 1137.5 37.0 1143.5 37.2 1149.4 37.8 1155.1 38.8 1160.5 40.3 1165.7 42.1 1170.4 44.3 1174.6 46.7 1178.3 49.5 1181.4 52.5 1183.8 55.7 1185.6 59.1 1186.7 62.5 1187.1 66.0 M1137.5 37.0 1137.5 0.0 M1107.1 43.1 1050.0 0.0 M1167.9 43.1 1225.0 0.0"/><path class="pointe" pathLength="1" d="M1087.9 66.0 1088.3 62.5 1089.4 59.1 1091.2 55.7 1093.6 52.5 1096.7 49.5 1100.4 46.7 1104.6 44.3 1109.3 42.1 1114.5 40.3 1119.9 38.8 1125.6 37.8 1131.5 37.2 1137.5 37.0 1143.5 37.2 1149.4 37.8 1155.1 38.8 1160.5 40.3 1165.7 42.1 1170.4 44.3 1174.6 46.7 1178.3 49.5 1181.4 52.5 1183.8 55.7 1185.6 59.1 1186.7 62.5 1187.1 66.0 M1137.5 37.0 1137.5 0.0 M1107.1 43.1 1050.0 0.0 M1167.9 43.1 1225.0 0.0"/></g><g><path class="trait" pathLength="1" d="M1259.5 33.0 1291.1 10.1 1333.9 10.1 1365.5 33.0 1333.9 55.9 1291.1 55.9 1259.5 33.0 M1225.0 33.0 1259.5 33.0 M1365.5 33.0 1400.0 33.0 M1291.1 10.1 1291.1 0.0 M1333.9 10.1 1333.9 0.0 M1291.1 55.9 1291.1 66.0 M1333.9 55.9 1333.9 66.0"/><path class="pointe" pathLength="1" d="M1259.5 33.0 1291.1 10.1 1333.9 10.1 1365.5 33.0 1333.9 55.9 1291.1 55.9 1259.5 33.0 M1225.0 33.0 1259.5 33.0 M1365.5 33.0 1400.0 33.0 M1291.1 10.1 1291.1 0.0 M1333.9 10.1 1333.9 0.0 M1291.1 55.9 1291.1 66.0 M1333.9 55.9 1333.9 66.0"/></g></g></svg><div class="reflet"></div><div class="wrap"><span class="nom"><img class="avatar" src="photos/avatar.png" alt="" width="38" height="38">S&eacute;bastien Loyez &middot; Menuiseries</span><ul><li><a href="/" class="actif">Accueil</a></li><li><a href="realisations.html">R&eacute;alisations</a></li><li><a href="produits.html">Ce que je propose</a></li><li><a href="conseils.html">Conseils</a></li><li><a href="contact.html">Contact</a></li><li><a class="devis" href="contact.html#devis">Devis gratuit</a></li></ul></div></nav>
 
 <div class="hero hero-golf">
@@ -121,9 +168,13 @@
   function finir() { clearTimeout(t); v.classList.add('parti'); setTimeout(function () { v.remove(); }, 600); }
   v.addEventListener('ended', finir); v.addEventListener('error', finir);
   v.addEventListener('playing', function () { clearTimeout(t); try { sessionStorage.setItem('sl-golf', '1'); } catch (e) { } });
-  t = setTimeout(finir, 5000);                       // réseau trop lent : on n'attend pas, place à la photo
   b.appendChild(v); v.src = f + '.mp4?v=3cb90fc9';
-  var p = v.play(); if (p && p.catch) p.catch(finir); // lecture refusée (économie d'énergie) : la photo
+  function partir() {
+    t = setTimeout(finir, 5000);                       // réseau trop lent : on n'attend pas, place à la photo
+    var p = v.play(); if (p && p.catch) p.catch(finir); // lecture refusée (économie d'énergie) : la photo
+  }
+  // la fenêtre d'arrivée (OUVERTURE 3D) lance le chantier au moment où l'on passe au travers
+  if (document.getElementById('arrivee')) window.__chantier = partir; else partir();
 })();
 </script>
 <div class="voile"></div>
