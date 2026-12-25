@@ -189,3 +189,28 @@ html{scroll-snap-type:none!important}
 /* sept entrées depuis l'onglet Visite 3D (25/12/2026) : une seule ligne sur les petits ordinateurs */
 .tete li{white-space:nowrap}
 @media(min-width:1001px) and (max-width:1180px){.tete{gap:18px}.tete ul{gap:15px;font-size:14.5px}.tete .cta{font-size:14.5px;padding:10px 15px}}
+
+/* textes plus fins sur ordinateur, à l'échelle de la phrase d'accueil ; téléphone inchangé, sauf la photo de Sébastien (25/12/2026) */
+@media(min-width:761px){
+  .bande{padding-top:clamp(64px,7.4vw,120px);padding-bottom:clamp(64px,7.4vw,120px)}
+  .bande h2,.page h1,.page .appelez h2{font-size:clamp(24px,2.1vw,34px);line-height:1.2;letter-spacing:-.015em;font-weight:500}
+  .intro{max-width:30ch}
+  .fleche{font-weight:500;font-size:16px;border-bottom-width:1px}
+  .metiers a{font-size:clamp(18px,1.4vw,22px);line-height:1.3;letter-spacing:-.008em;font-weight:400;padding:clamp(13px,1.1vw,17px) 0}
+  .titre-lien{margin-bottom:clamp(24px,2.6vw,38px)}
+  .chantiers b,.page .carte b{font-size:17.5px;font-weight:500}
+  .chantiers span,.page .carte .lieu{font-size:15px}
+  .moi .photo{margin-bottom:calc(-1*clamp(64px,7.4vw,120px))}.moi .photo img{max-width:340px}
+  .moi p{font-size:17.5px;margin-top:18px}.moi .suite{margin-top:26px}
+  .avis blockquote{font-size:clamp(20px,1.65vw,26px);line-height:1.45;letter-spacing:-.01em;font-weight:400;max-width:34em}
+  .avis p{margin-top:22px;font-size:16px}
+  .appelez .tel{font-size:clamp(26px,2.3vw,37px);letter-spacing:-.015em;font-weight:500}
+  .page .haut{padding-top:clamp(44px,5vw,80px);padding-bottom:clamp(30px,3vw,46px)}
+  .page .haut p{font-size:17.5px;margin-top:14px}
+  .page h2{font-size:clamp(21px,1.7vw,26px);letter-spacing:-.012em;font-weight:500;line-height:1.25}
+  .page h3{font-size:19px;font-weight:500}
+  .pas-a-pas b{font-size:clamp(20px,1.6vw,25px);letter-spacing:-.01em;font-weight:500;line-height:1.3}
+  .pas-a-pas p{font-size:17px}
+}
+.pour-tous{max-width:33em;color:#33424d;margin:14px 0 clamp(26px,3vw,42px)}
+@media(max-width:760px){.moi .photo img{max-width:190px}}
