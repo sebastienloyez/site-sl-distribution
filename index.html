@@ -9,7 +9,7 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="Fen&ecirc;tres, portes et volets sur mesure &agrave; Cambrai | S&eacute;bastien Loyez">
 <meta property="og:description" content="Fenêtres, portes, volets et portes de garage sur mesure, alu et PVC, direct usine. Cambrésis, Douaisis, Arras, Saint-Quentin. Devis gratuit.">
-<meta property="og:image" content="https://www.sl-distribution.fr/photos/hero.jpg">
+<meta property="og:image" content="https://www.sl-distribution.fr/photos/maison.jpg">
 <link rel="icon" type="image/png" href="photos/avatar.png">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: https://sl-distribution.goatcounter.com; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' https://gc.zgo.at; connect-src 'self' https://sl-distribution.goatcounter.com; form-action https://formsubmit.co; base-uri 'self'; object-src 'none'">
@@ -35,6 +35,13 @@ html.arrivee,html.arrivee body{overflow:hidden}
 .visite-m p{max-width:62ch;margin:18px 0 0}
 @media(max-width:760px){.visite-m a.scene-vm img{aspect-ratio:4/5;object-position:60% 50%}}
 @media(prefers-reduced-motion:reduce){.visite-m a.scene-vm img{transition:none}.visite-m a.scene-vm:hover img{transform:none}}
+</style>
+<style>/* ouverture : notre maison, cadree entiere */
+.une .golf-scene img,.une .golf-scene video{object-position:50% 35%}
+@media(max-width:760px){.une .golf-scene img,.une .golf-scene video{object-position:50% 42%}}
+.une .son{position:absolute;z-index:3;right:var(--marge);top:104px;display:flex;align-items:center;gap:9px;min-height:44px;padding:0 18px 0 14px;border:1px solid rgba(255,255,255,.38);border-radius:99px;background:rgba(8,24,36,.42);color:#fff;font:inherit;font-size:15px;font-weight:500;line-height:1;cursor:pointer;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);transition:background .2s}
+.une .son:hover{background:rgba(8,24,36,.72)}
+@media(max-width:760px){.une .son{top:auto;bottom:14px;right:16px}}
 </style>
 </head>
 <body>
@@ -76,22 +83,35 @@ html.arrivee,html.arrivee body{overflow:hidden}
   garde = setTimeout(finir, 3500); v.src = f + '.mp4?v=8e39a262'; var j = v.play(); if (j && j.catch) j.catch(finir); image();
 })();
 </script><header class="tete"><a class="marque" href="/">Sébastien Loyez</a><ul><li><a href="realisations.html">Réalisations</a></li><li><a href="produits.html">Menuiseries</a></li><li><a href="visite-3d/">Visite 3D</a></li><li><a href="technique.html">La technique</a></li><li><a href="methode.html">Ma méthode</a></li><li><a href="conseils.html">Conseils</a></li><li><a href="contact.html">Contact</a></li></ul><a class="cta" href="contact.html#devis">Devis gratuit</a><button class="plus" type="button" aria-expanded="false">Menu</button></header><main>
-<section class="une"><div class="golf-scene" id="golf"><picture><source type="image/webp" srcset="photos/hero-p760.webp 760w, photos/hero.webp 1152w" sizes="100vw"><img class="fond" src="photos/hero.jpg" alt="Mur rideau vitr&eacute; du Club House du Golf du Cambr&eacute;sis"></picture></div><script>/* Lancée dès l'affichage du haut de page, une fois par visite. La photo est dessous : au moindre souci, c'est elle qu'on voit. */
+<section class="une"><div class="golf-scene" id="golf"><picture><source media="(max-width:760px)" type="image/webp" srcset="photos/maison-tel-760.webp 760w, photos/maison-tel-1140.webp 1140w" sizes="100vw"><source type="image/webp" srcset="photos/maison-1280.webp 1280w, photos/maison-1920.webp 1920w, photos/maison-2560.webp 2560w" sizes="100vw"><img class="fond" src="photos/maison.jpg" alt="Maison contemporaine en image de synth&egrave;se, &agrave; la tomb&eacute;e de la nuit : baies coulissantes, porte-fen&ecirc;tre, baie repliable anthracite et garage attenant"></picture></div><script>/* Lancée dès l'affichage du haut de page, une fois par visite. La photo est dessous : au moindre souci, c'est elle qu'on voit.
+   Le film démarre sans le son (les navigateurs l'exigent) ; le bouton le relance avec la musique. */
 (function () {
-  var b = document.getElementById('golf'), vu = false, n = navigator.connection;
-  try { vu = sessionStorage.getItem('sl-golf') === '1'; } catch (e) { }
-  if (!b || vu || (n && n.saveData) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  var v = document.createElement('video'), f = 'video/golf-' + (innerWidth <= 760 ? 'tel' : 'pc'), t;
-  v.muted = true; v.playsInline = true; v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('aria-hidden', 'true');
-  v.preload = 'auto'; v.poster = f + '.jpg?v=3cb90fc9';
-  function finir() { clearTimeout(t); v.classList.add('parti'); setTimeout(function () { v.remove(); }, 600); }
-  v.addEventListener('ended', finir); v.addEventListener('error', finir);
-  v.addEventListener('playing', function () { clearTimeout(t); try { sessionStorage.setItem('sl-golf', '1'); } catch (e) { } });
-  b.appendChild(v); v.src = f + '.mp4?v=3cb90fc9';
+  var b = document.getElementById('golf'), vu = false, n = navigator.connection, f = 'video/maison-' + (innerWidth <= 760 ? 'tel' : 'pc'), v = null, t, entendu = false;
+  if (!b) return;
+  try { vu = sessionStorage.getItem('sl-maison') === '1'; } catch (e) { }
+  var s = document.createElement('button'); s.type = 'button'; s.className = 'son'; b.appendChild(s);
+  function dire(x, muet) { s.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/>' + (muet ? '<path d="M16 9.5l5 5m0-5l-5 5"/>' : '<path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>') + '</svg>' + x; }
+  function finir() { clearTimeout(t); var w = v; v = null; if (!w) return; w.classList.add('parti'); setTimeout(function () { w.remove(); }, 600); dire('Revoir avec la musique'); }
+  function creer(muet) {
+    v = document.createElement('video'); v.muted = muet; v.playsInline = true; if (muet) v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('aria-hidden', 'true');
+    v.preload = 'auto'; v.volume = .8; v.poster = f + '.jpg?v=c556f273';
+    v.addEventListener('ended', finir); v.addEventListener('error', finir);
+    v.addEventListener('playing', function () { clearTimeout(t); try { sessionStorage.setItem('sl-maison', '1'); } catch (e) { } });
+    b.insertBefore(v, s); v.src = f + '.mp4?v=c556f273';
+  }
   function partir() {
+    if (!v) return;
     t = setTimeout(finir, 5000);                       // réseau trop lent : on n'attend pas, place à la photo
     var p = v.play(); if (p && p.catch) p.catch(finir); // lecture refusée (économie d'énergie) : la photo
   }
+  s.addEventListener('click', function () {
+    if (!v) { creer(false); entendu = true; dire('Couper le son', true); partir(); return; }
+    if (!v.muted) { v.muted = true; dire('Remettre le son'); return; }
+    if (!entendu) { entendu = true; v.currentTime = 0; } // la première fois, on reprend le film au début
+    v.muted = false; dire('Couper le son', true); if (v.paused) partir();
+  });
+  if (vu || (n && n.saveData) || matchMedia('(prefers-reduced-motion: reduce)').matches) { dire(vu ? 'Revoir avec la musique' : 'Voir le film'); return; }
+  creer(true); dire('Avec la musique');
   // la fenêtre d'arrivée (OUVERTURE 3D) lance le chantier au moment où l'on passe au travers
   if (document.getElementById('arrivee')) window.__chantier = partir; else partir();
 })();
