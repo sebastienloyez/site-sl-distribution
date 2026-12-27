@@ -28,20 +28,52 @@ html.arrivee,html.arrivee body{overflow:hidden}
 @media(max-width:760px){#arrivee p{font-size:12px;bottom:14vh}}
 </style><link rel="preload" href="police/hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="epure.css?v=01f36539-visite">
-<style>
-.visite-m a.scene-vm{display:block;overflow:hidden;background:#0d1b26}
-.visite-m a.scene-vm img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;transition:transform 1.2s cubic-bezier(.2,.7,.2,1)}
-.visite-m a.scene-vm:hover img{transform:scale(1.02)}
-.visite-m p{max-width:62ch;margin:18px 0 0}
-@media(max-width:760px){.visite-m a.scene-vm img{aspect-ratio:4/5;object-position:60% 50%}}
-@media(prefers-reduced-motion:reduce){.visite-m a.scene-vm img{transition:none}.visite-m a.scene-vm:hover img{transform:none}}
-</style>
 <style>/* ouverture : notre maison, cadree entiere */
 .une .golf-scene img,.une .golf-scene video{object-position:50% 35%}
 @media(max-width:760px){.une .golf-scene img,.une .golf-scene video{object-position:50% 42%}}
 .une .son{position:absolute;z-index:3;right:var(--marge);top:104px;display:flex;align-items:center;gap:9px;min-height:44px;padding:0 18px 0 14px;border:1px solid rgba(255,255,255,.38);border-radius:99px;background:rgba(8,24,36,.42);color:#fff;font:inherit;font-size:15px;font-weight:500;line-height:1;cursor:pointer;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);transition:background .2s}
 .une .son:hover{background:rgba(8,24,36,.72)}
 @media(max-width:760px){.une .son{top:auto;bottom:14px;right:16px}}
+</style>
+<style>/* accueil court (27/12/2026) : l'image d'ouverture, une bande, une ligne pour joindre */
+.court{padding:clamp(44px,5vw,76px) var(--marge) clamp(36px,4vw,60px)}
+.tete-court{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px 60px;align-items:end;margin-bottom:clamp(24px,2.6vw,38px)}
+.court h2{font-size:clamp(21px,1.75vw,28px);line-height:1.25;letter-spacing:-.015em;font-weight:500;color:var(--encre);margin:0;text-wrap:balance}
+.court .tete-court p{margin:6px 0 0;color:var(--gris);font-size:16.5px}
+.court ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:4px 26px;justify-content:flex-end}
+.court li a{display:inline-block;padding:9px 0 5px;color:var(--encre);text-decoration:none;font-size:16.5px;border-bottom:1px solid var(--filet);transition:border-color .2s}
+.court li a:hover{border-color:var(--encre)}
+.trois{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,1.6vw,26px)}
+.trois a{color:var(--encre);text-decoration:none}
+.trois figure{margin:0;aspect-ratio:4/3;overflow:hidden;background:var(--clair)}
+.trois img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .9s cubic-bezier(.2,.7,.2,1)}
+.trois a:hover img{transform:scale(1.025)}
+.trois b{display:block;font-size:16.5px;font-weight:500;line-height:1.35;margin-top:11px}
+.trois span{color:var(--gris);font-size:15px}
+.court .tous{margin:clamp(22px,2.4vw,34px) 0 0}
+.signe{background:var(--clair);padding:clamp(24px,2.4vw,36px) var(--marge);display:grid;grid-template-columns:88px minmax(0,1fr) auto;gap:24px 26px;align-items:center}
+.signe img{width:88px;height:88px;border-radius:50%;object-fit:cover;object-position:50% 0;background:#dfe5e9;display:block}
+.signe .je{margin:0;font-size:clamp(17px,1.3vw,20px);line-height:1.4;font-weight:500;color:var(--encre);max-width:46em}
+.signe .qui{margin:5px 0 0;font-size:15.5px;color:var(--gris)}
+.signe .qui a{color:var(--encre)}
+.signe .joindre{display:flex;align-items:center;gap:26px}
+.signe .tel{font-size:20px;font-weight:600;color:var(--encre);text-decoration:none;white-space:nowrap;padding:8px 0}
+.signe .bouton{font-size:16px;padding:12px 23px;white-space:nowrap}
+.signe picture{display:contents}
+.signe picture{display:contents}
+.signe+*{margin-top:0}
+.pied{padding-top:34px}.pied>div:first-child{border-top:0;padding-top:0}
+@media(max-width:1100px){.tete-court{grid-template-columns:minmax(0,1fr)}.court ul{justify-content:flex-start}.signe{grid-template-columns:88px minmax(0,1fr)}.signe .joindre{grid-column:1/-1}}
+@media(max-width:760px){.trois{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px 12px}.trois a:first-child{grid-column:1/-1}.trois b{font-size:16px}.court ul{gap:2px 20px}.court li a{padding:11px 0 6px}
+.signe{grid-template-columns:68px minmax(0,1fr);gap:18px 16px}.signe img{width:68px;height:68px;align-self:start}.signe .joindre{justify-content:space-between;gap:14px}.signe .qui a{display:inline-block;padding:3px 0}}
+.une .titre{align-self:center}
+.une .avis{display:inline-block;margin-top:5px;padding:3px 0;color:#fff;font-size:15.5px;text-decoration:none}
+.une .avis span{color:#f4a63a;letter-spacing:.06em;margin-right:5px}
+.une .avis:hover{text-decoration:underline;text-underline-offset:4px}
+.une .actions .joint{display:none}
+@media(max-width:760px){.une .dit{gap:20px!important}.une .actions{gap:18px 14px!important}.une .actions .bouton{flex:1 1 auto;text-align:center}
+.une .actions .joint{display:block;flex:0 1 auto;font-weight:600;font-size:16px;line-height:1.5;padding:11px 24px;border:1px solid rgba(255,255,255,.55);border-radius:99px;text-decoration:none}
+.une .actions .fleche{margin-right:14px}}
 </style>
 </head>
 <body>
@@ -116,18 +148,12 @@ html.arrivee,html.arrivee body{overflow:hidden}
   if (document.getElementById('arrivee')) window.__chantier = partir; else partir();
 })();
 </script><div class="ombre"></div>
-<div class="dit"><h1>Du devis à la pose, un seul interlocuteur.</h1><p class="actions" style="margin:0"><a class="bouton" href="contact.html#devis">Demander un devis</a><a class="fleche" href="realisations.html">Voir les chantiers</a><a class="fleche" href="visite-3d/">Visite 3D</a></p></div></section>
-<section class="bande"><div class="duo"><div><h2 class="intro">Des menuiseries sur mesure, en neuf comme en rénovation.</h2><p class="pour-tous">D’une seule fenêtre à la maison complète, en PVC ou en aluminium. Donnez-moi votre budget, je vous dis ce qu’il permet.</p><ul class="metiers"><li><a href="produit-fenetres.html" class="vu">Fenêtres et baies</a></li><li><a href="produit-portes-entree.html">Portes d’entrée</a></li><li><a href="produit-volets-roulants.html">Volets</a></li><li><a href="produit-portes-garage-rideaux.html">Portes de garage</a></li><li><a href="produit-vitrines-murs-rideaux.html">Murs rideaux et vitrines</a></li></ul></div>
-<div class="vitrine" aria-hidden="true"><img class="vu" src="photos/6-ferme-en-brique-01.jpg" alt="" loading="lazy"><img src="photos/4-porte-de-maison-de-maitre-01.jpg" alt="" loading="lazy"><img src="photos/19-maison-proville-01.jpg" alt="" loading="lazy"><img src="photos/22-volet-de-garage-saulzoir-01.jpg" alt="" loading="lazy"><img src="photos/13-boucherie-04.jpg" alt="" loading="lazy"></div></div></section>
-<section class="bande visite-m" id="visite-3d" style="padding-top:0"><div class="titre-lien"><h2>Visitez une maison, ouvrez tout</h2><a class="fleche" href="visite-3d/">Entrer dans la maison</a></div>
-<a class="scene-vm" href="visite-3d/" tabindex="-1" aria-hidden="true"><img src="visite-3d/affiche.jpg" alt="" width="1280" height="800" loading="lazy"></a>
-<p>Une maison imaginée en 3D, à parcourir sur téléphone ou ordinateur. Ouvrez la porte, les fenêtres et les baies, fermez les volets, changez les teintes. De préférence en Wi-Fi.</p></section>
-<section class="bande" style="padding-top:0"><div class="titre-lien"><h2>Quelques chantiers</h2><a class="fleche" href="realisations.html">Voir les 20 réalisations</a></div><div class="chantiers"><a class="c1" href="realisation-19-maison-proville.html"><figure><picture><source type="image/webp" srcset="photos/19-maison-proville-01.webp"><img src="photos/19-maison-proville-01.jpg" alt="Toutes les menuiseries d’une maison" loading="lazy"></picture></figure><b>Toutes les menuiseries d’une maison</b><span>Proville</span></a><a class="c2" href="realisation-22-volet-de-garage-saulzoir.html"><figure><picture><source type="image/webp" srcset="photos/22-volet-de-garage-saulzoir-01.webp"><img src="photos/22-volet-de-garage-saulzoir-01.jpg" alt="Un volet enroulable pour un garage" loading="lazy"></picture></figure><b>Un volet enroulable pour un garage</b><span>Saulzoir</span></a><a class="c3" href="realisation-23-porte-d-entree-aluminium.html"><figure><picture><source type="image/webp" srcset="photos/23-porte-d-entree-aluminium-01.webp"><img src="photos/23-porte-d-entree-aluminium-01.jpg" alt="Une porte d’entrée en aluminium" loading="lazy"></picture></figure><b>Une porte d’entrée en aluminium</b><span>Maison de particulier</span></a></div></section>
-<section class="bande moi"><div class="duo"><div class="photo"><img src="photos/portrait.png" alt="Sébastien Loyez" loading="lazy"></div><div><h2>Je viens chez vous, je prends les cotes, et je reste votre contact jusqu’à la réception.</h2>
-<p>Je suis Sébastien Loyez. Je travaille avec Fourtech+, fabricant à Niergnies : vos menuiseries partent de l’usine et arrivent sur votre chantier, sans intermédiaire.</p><p class="suite"><a class="fleche" href="methode.html">Comment ça se passe</a></p></div></div></section>
-<section class="bande avis"><blockquote>« Il est à l’écoute des besoins et des envies tout en respectant le budget de départ. »</blockquote><p>Romain T., avis Google. <a href="realisations.html#avis">5,0 sur 5, 11 avis</a></p></section>
-<section class="bande appelez"><div class="duo"><h2>Une fenêtre à changer ou toute la maison, parlons-en.</h2><div><a class="tel" href="tel:+33665364516">06 65 36 45 16</a><br><a class="bouton" href="contact.html#devis">Demander un devis gratuit</a></div></div></section>
-</main><footer class="pied"><div><p style="margin:0">Sébastien Loyez, menuiseries extérieures<br>Partenaire Fourtech+<br><a href="mailto:sebastien@sl-distribution.fr">sebastien@sl-distribution.fr</a></p><nav aria-label="Pied de page"><a href="https://www.linkedin.com/in/sebastien-loyez" target="_blank" rel="noopener">LinkedIn</a><a href="https://www.facebook.com/loyezsebastien" target="_blank" rel="noopener">Facebook</a><a href="https://www.instagram.com/sebastien.menuiseries" target="_blank" rel="noopener">Instagram</a><a href="mentions-legales.html">Mentions légales</a></nav><div class="labels"><img src="photos/logo-fourtech.png" alt="Fourtech+"><img src="photos/logo-rge.png" alt="Qualibat RGE"></div></div><div class="petit">Cambrésis, Douaisis, Arrageois, Valenciennois, Saint-Quentinois. Chantiers menés avec la société Fourtech+, certifiée Qualibat RGE (certificat n° E-E200687). Ce site ne dépose aucun cookie ; les coordonnées envoyées par le formulaire servent uniquement à vous recontacter. © 2026 SL DISTRIBUTION, photographies et textes protégés par le droit d’auteur.</div></footer><script>(function(){var t=document.querySelector('.tete'),b=t.querySelector('.plus');b.addEventListener('click',function(){var o=t.classList.toggle('ouvert');b.textContent=o?'Fermer':'Menu';b.setAttribute('aria-expanded',o);document.body.style.overflow=o?'hidden':''})})();</script><script>(function(){var l=[].slice.call(document.querySelectorAll('.metiers a')),p=document.querySelectorAll('.vitrine img');l.forEach(function(a){['mouseenter','focus'].forEach(function(e){a.addEventListener(e,function(){l.forEach(function(x,i){x.classList.toggle('vu',x===a);p[i].classList.toggle('vu',x===a)})})})})})();</script>
+<div class="dit"><div class="titre"><h1>Du devis à la pose, un seul interlocuteur.</h1><a class="avis" href="realisations.html#avis"><span aria-hidden="true">★★★★★</span> 5,0 sur 5, 11 avis Google</a></div><p class="actions" style="margin:0"><a class="bouton" href="contact.html#devis">Demander un devis</a><a class="joint" href="tel:+33665364516">Appeler</a><a class="fleche" href="realisations.html">Voir les chantiers</a><a class="fleche" href="visite-3d/">Visite 3D</a></p></div></section>
+<section class="court"><div class="tete-court"><div><h2>Des menuiseries sur mesure, en neuf comme en rénovation.</h2><p>D’une seule fenêtre à la maison complète, en PVC ou en aluminium.</p></div><ul><li><a href="produit-fenetres.html">Fenêtres et baies</a></li><li><a href="produit-portes-entree.html">Portes d’entrée</a></li><li><a href="produit-volets-roulants.html">Volets</a></li><li><a href="produit-portes-garage-rideaux.html">Portes de garage</a></li><li><a href="produit-vitrines-murs-rideaux.html">Murs rideaux et vitrines</a></li></ul></div>
+<div class="trois"><a href="realisation-5-longere-en-brique.html"><figure><picture><source type="image/webp" srcset="photos/accueil-longere.webp"><img src="photos/accueil-longere.jpg" alt="Longère en brique, fenêtres anthracite et volets bleus" loading="lazy"></picture></figure><b>Une longère en brique entièrement rénovée</b><span>Lécluse</span></a><a href="realisation-21-portes-d-entree.html"><figure><picture><source type="image/webp" srcset="photos/accueil-porte.webp"><img src="photos/accueil-porte.jpg" alt="Porte d’entrée anthracite avec heurtoir, dans un mur de brique" loading="lazy"></picture></figure><b>Une porte d’entrée et son heurtoir</b><span>Plusieurs modèles posés</span></a><a href="realisation-19-maison-proville.html"><figure><picture><source type="image/webp" srcset="photos/accueil-proville.webp"><img src="photos/accueil-proville.jpg" alt="Maison à Proville, toutes les menuiseries remplacées" loading="lazy"></picture></figure><b>Toutes les menuiseries d’une maison</b><span>Proville</span></a></div>
+<p class="tous"><a class="fleche" href="realisations.html">Voir les 20 réalisations</a></p></section>
+<section class="signe"><picture><source type="image/webp" srcset="photos/accueil-portrait.webp"><picture><source type="image/webp" srcset="photos/accueil-portrait.webp"><img src="photos/portrait.png" alt="Sébastien Loyez" width="88" height="88" loading="lazy"></picture></picture><div><p class="je">Je viens chez vous, je prends les cotes, et je reste votre contact jusqu’à la réception.</p><p class="qui">Sébastien Loyez, avec Fourtech+, fabricant à Niergnies. <a href="methode.html">Comment ça se passe</a></p></div><div class="joindre"><a class="tel" href="tel:+33665364516">06 65 36 45 16</a><a class="bouton" href="contact.html#devis">Demander un devis</a></div></section>
+</main><footer class="pied"><div><p style="margin:0">Sébastien Loyez, menuiseries extérieures<br>Partenaire Fourtech+<br><a href="mailto:sebastien@sl-distribution.fr">sebastien@sl-distribution.fr</a></p><nav aria-label="Pied de page"><a href="https://www.linkedin.com/in/sebastien-loyez" target="_blank" rel="noopener">LinkedIn</a><a href="https://www.facebook.com/loyezsebastien" target="_blank" rel="noopener">Facebook</a><a href="https://www.instagram.com/sebastien.menuiseries" target="_blank" rel="noopener">Instagram</a><a href="mentions-legales.html">Mentions légales</a></nav><div class="labels"><img src="photos/logo-fourtech.png" alt="Fourtech+"><img src="photos/logo-rge.png" alt="Qualibat RGE"></div></div><div class="petit">Cambrésis, Douaisis, Arrageois, Valenciennois, Saint-Quentinois. Chantiers menés avec la société Fourtech+, certifiée Qualibat RGE (certificat n° E-E200687). Ce site ne dépose aucun cookie ; les coordonnées envoyées par le formulaire servent uniquement à vous recontacter. © 2026 SL DISTRIBUTION, photographies et textes protégés par le droit d’auteur.</div></footer><script>(function(){var t=document.querySelector('.tete'),b=t.querySelector('.plus');b.addEventListener('click',function(){var o=t.classList.toggle('ouvert');b.textContent=o?'Fermer':'Menu';b.setAttribute('aria-expanded',o);document.body.style.overflow=o?'hidden':''})})();</script>
 <div id="mesure" aria-hidden="true">0 mm</div>
 <script>
 (function(){
