@@ -302,13 +302,16 @@ const AGX = 'precision highp sampler3D;uniform sampler3D lut;vec3 agx(vec3 c){re
 const VS = 'varying vec2 vU;varying vec3 p,q_;void main(){vU=uv;vec4 w=modelMatrix*vec4(position,1.);p=w.xyz;q_=p;gl_Position=projectionMatrix*viewMatrix*w;}';
 const PIECE = 'uniform vec4 ferme;uniform vec2 fermeh;float sombre(vec3 p){return p.z>3.2?(p.y>4.4?0.:p.x<7.85?fermeh.x:fermeh.y):p.x>9.07?ferme.y:p.y<5.45?ferme.x:p.x<4.65?ferme.z:ferme.w;}vec3 eteint(vec3 c,float f){float l=max(c.r,max(c.g,c.b));return c*mix(1.,(l<.40?1.:(.40+(l-.40)*.22)/l)*.72,f);}';
 // ---------- la vraie image partout (30/12/2026) : chaque surface prend la couleur que l'image calculée la plus proche a vue à cet endroit ; la 3D ne sert plus qu'à boucher les trous ----------
+// demi-hauteur vue (tangente) : sur un écran large, 92 degrés au plus d'un bord à l'autre, sinon les arbres du bord sont étirés
+function champ() { return Math.min(Math.tan((innerWidth < innerHeight ? 39 : 32) * rad), 1.0355 * innerHeight / innerWidth); }
 const RIEN = new T.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1); RIEN.needsUpdate = true;
 const NC = TEL ? 512 : 1024, BORD = .0052, SONDES = [0, 1].map(() => new T.WebGLCubeRenderTarget(NC, { type: T.UnsignedByteType, format: T.RGBAFormat, minFilter: T.NearestFilter, magFilter: T.NearestFilter, generateMipmaps: false, depthBuffer: true, colorSpace: T.NoColorSpace }));
-// ph : images des deux endroits ; phV phW : vent et feuillage vus de là, pf : s'ils sont chargés ; pr : distances vues de ces endroits (rouge vert : tout ; bleu alpha : ce qui a bougé depuis) ; pc : place et part ; pk : rigueur, angle d'un point, marche ; pp : présence, finesse ; pw : vent
-const VR = { phA: { value: RIEN }, phB: { value: RIEN }, phV: { value: RIEN }, phW: { value: RIEN }, pf: { value: new T.Vector2() }, prA: { value: SONDES[0].texture }, prB: { value: SONDES[1].texture }, pcA: { value: new T.Vector4() }, pcB: { value: new T.Vector4() }, pk: { value: new T.Vector4(0, 1, BORD, 0) }, pp: { value: new T.Vector4() }, pw: { value: new T.Vector4() } };
-const VRAI = `uniform sampler2D phA,phB,phV,phW;uniform samplerCube prA,prB;uniform vec4 pcA,pcB,pk,pp,pw;uniform vec2 pf;
+// ph : images des deux endroits ; phV phW : vent et feuillage vus de là, pf : s'ils sont chargés ; pr : distances vues de ces endroits (rouge vert : tout ; bleu alpha : ce qui a bougé depuis) ; pc : place et part ; pk : rigueur, angle d'un point, marche ; pp : présence, finesse ; pw : vent ; pn : accentuage
+const VR = { phA: { value: RIEN }, phB: { value: RIEN }, phV: { value: RIEN }, phW: { value: RIEN }, pf: { value: new T.Vector2() }, prA: { value: SONDES[0].texture }, prB: { value: SONDES[1].texture }, pcA: { value: new T.Vector4() }, pcB: { value: new T.Vector4() }, pk: { value: new T.Vector4(0, 1, BORD, 0) }, pp: { value: new T.Vector4() }, pw: { value: new T.Vector4() }, pn: { value: 0 } };
+const VRAI = `uniform sampler2D phA,phB,phV,phW;uniform samplerCube prA,prB;uniform vec4 pcA,pcB,pk,pp,pw;uniform vec2 pf;uniform float pn;
 float dpq(vec2 h){return (h.x*255.+h.y)*.3137255;}
-vec3 tire(sampler2D T,vec3 D,float l,vec2 o){float A=atan(D.x,D.y),B=asin(clamp(D.z,-1.,1.))+o.y;return textureLod(T,vec2(.5+(A+o.x/max(.25,cos(B)))*.15915494,.5+B*.31830989),l).rgb;}
+// accentuage selon les quatre voisins, jamais au-delà de ce qu'ils contiennent : plus net, sans liseré
+vec3 tire(sampler2D T,vec3 D,float l,vec2 o){float A=atan(D.x,D.y),B=asin(clamp(D.z,-1.,1.))+o.y;vec2 u=vec2(.5+(A+o.x/max(.25,cos(B)))*.15915494,.5+B*.31830989);vec3 c=textureLod(T,u,l).rgb;if(pn<=.001)return c;vec2 e=exp2(l)/vec2(textureSize(T,0));vec3 n=textureLod(T,u+vec2(0.,e.y),l).rgb,s=textureLod(T,u-vec2(0.,e.y),l).rgb,w=textureLod(T,u-vec2(e.x,0.),l).rgb,x=textureLod(T,u+vec2(e.x,0.),l).rgb,mi=min(c,min(min(n,s),min(w,x))),ma=max(c,max(max(n,s),max(w,x))),q=sqrt(clamp(min(mi,1.-ma)/max(ma,.001),0.,1.))*-pn;return clamp((c+(n+s+w+x)*q)/(1.+4.*q),0.,1.);}
 vec2 trou(samplerCube T,vec3 e,float pl,vec3 N){vec4 h=textureLod(T,e,0.);float c=dot(e,N);return vec2(pl*c>0.?min(pl/c,80.):0.)-vec2(dpq(h.rg),dpq(h.ba));}
 vec3 masque(samplerCube T,vec3 D,float d,float tol,vec3 N){vec3 a=normalize(cross(D,abs(D.z)<.9?vec3(0.,0.,1.):vec3(1.,0.,0.)))*pk.z,b=cross(D,a);float pl=d*dot(D,N);
 float fr=abs(dot(D,N));tol+=${(1.25 / NC).toFixed(6)}*d*sqrt(max(0.,1.-fr*fr))/max(fr,.02);
@@ -323,7 +326,12 @@ float ec_(int i){float k=float(i/2);return (.008+.018*k+.010*k*k)*(i%2==0?1.:-1.
 bool ext_(vec3 q){return q.z<.2&&!(q.y>0.&&q.y<8.8&&(q.x>0.&&q.x<9.1||q.x>=9.1&&q.x<14.2&&q.y>5.2));}
 // un poteau, un montant, une chaise cache l'endroit : on prend le meme sol juste a cote, dans la meme image
 vec4 cote(sampler2D P,samplerCube T,vec3 D,float d,vec3 N,float tol,float l){float pl=d*dot(D,N),fr=abs(dot(D,N));tol+=.006*d+${(1.25 / NC).toFixed(6)}*d*sqrt(max(0.,1.-fr*fr))/max(fr,.02);for(int i=0;i<${TEL ? 8 : 10};i++){float t=ec_(i);vec3 e=tz(D,t),g=tz(D,t+sign(t)*.006);float c=dot(e,N);if(pl*c>0.&&abs(pl/c-dpq(textureLod(T,e,0.).rg))<tol&&abs(pl/c-dpq(textureLod(T,g,0.).rg))<tol)return vec4(tire(P,e,l,vec2(0.)),1.-smoothstep(.17,.27,abs(t)));}return vec4(0.);}
-vec2 fremit(vec3 D){if(pw.z<=.01)return vec2(0.);float A=atan(D.x,D.y),B=asin(clamp(D.z,-1.,1.)),s=pw.x;vec2 F=textureLod(phV,vec2(.5+A*.15915494,.5+B*.31830989),0.).rg*.010*pw.z;return F.r*(.45+.55*pw.y)*vec2(.30*(.5+.5*sin(s*1.3+A*5.))+.60*sin(s*2.1+A*23.+B*11.)+.38*sin(s*5.3+A*67.+B*41.),.36*cos(s*1.7+B*19.-A*9.)+.26*cos(s*4.7+B*59.-A*31.))+F.g*vec2(.42*sin(pw.w*1.5+A*34.+B*88.)+.26*sin(pw.w*2.2-A*71.+B*120.),.24*cos(pw.w*1.8+B*96.-A*23.));}
+vec3 has_(ivec2 c,uint g){uvec3 v=uvec3(uint(c.x),uint(c.y),g);v=v*1664525u+1013904223u;v.x+=v.y*v.z;v.y+=v.z*v.x;v.z+=v.x*v.y;v^=v>>16u;v.x+=v.y*v.z;v.y+=v.z*v.x;v.z+=v.x*v.y;return vec3(v&65535u)/65535.;}
+// des paquets de feuilles, chacun son rythme et son moment : jamais une onde qui avance (Sébastien, 30/12 : « ça fait des vagues »)
+vec2 feuil_(vec2 p,float t,uint g){vec2 i=floor(p),f=p-i,r=vec2(0.);f=f*f*(3.-2.*f);for(int k=0;k<4;k++){ivec2 o=ivec2(k&1,k>>1);vec3 h=has_(ivec2(i)+o,g);r+=(o.x==1?f.x:1.-f.x)*(o.y==1?f.y:1.-f.y)*vec2(sin(t*(.8+h.z)+6.2831853*h.x),sin(t*(.7+h.x)+6.2831853*h.y));}return r;}
+// l'eau : quatre rides courtes, posées sur le bassin (plus serrées au loin), deux pixels au plus
+vec2 rides_(vec3 D){float k=(pcA.z+.085)/max(-D.z,.03),w=pw.w;vec2 P=pcA.xy+D.xy*k,v=normalize(D.xy+vec2(1e-5)),n=.34*cos(dot(P,vec2(9.1,4.3))+w*2.2)*vec2(.9,.43)+.27*cos(dot(P,vec2(-7.2,11.9))+w*2.7)*vec2(-.52,.86)+.2*cos(dot(P,vec2(16.5,-9.2))+w*3.3)*vec2(.87,-.49)+.13*cos(dot(P,vec2(-21.,-15.5))+w*3.9)*vec2(-.8,-.6);return .0026/(1.+k*k*.02)*vec2(.5*dot(n,vec2(v.y,-v.x)),dot(n,v));}
+vec2 fremit(vec3 D){if(pw.z<=.01)return vec2(0.);float A=atan(D.x,D.y),B=asin(clamp(D.z,-1.,1.));vec2 F=textureLod(phV,vec2(.5+A*.15915494,.5+B*.31830989),0.).rg*pw.z,r=vec2(0.);if(F.r>.02){vec2 p=vec2(A*cos(B),B);r+=F.r*(.4+.6*pw.y)*(.0019*feuil_(p*38.,pw.x*1.7,7u)+.0007*feuil_(p*115.,pw.x*3.4,9u));}if(F.g>.02&&D.z<0.)r+=F.g*rides_(D);return r;}
 vec3 vraie(vec3 c,vec3 rl,vec3 q,float mob,float tol,float face,vec2 o){if(pk.w<.5)return c;vec3 a=q-pcA.xyz,b=q-pcB.xyz;float da=max(length(a),1e-4),db=max(length(b),1e-4);a/=da;b/=db;vec3 ax=dFdx(a),ay=dFdy(a),bx=dFdx(b),by=dFdy(b),g=cross(dFdx(q),dFdy(q));float lg=length(g),fa=lg>0.?dot(g,-a)/lg:1.,fb=lg>0.?dot(g,-b)/lg:1.,la=.5*log2(max(dot(ax,ax),dot(ay,ay))+1e-12)+pp.z,lb=.5*log2(max(dot(bx,bx),dot(by,by))+1e-12)+pp.w,ta=max(pk.x,mob),va=pp.x,vb=pp.y;bool pla=lg>0.&&tol<.2;vec3 Na=pla?g/lg:a,Nb=pla?g/lg:b;
 if(va>0.&&(ta>0.||pk.y>0.)){vec3 h=masque(prA,a,da,tol+.004*da,Na);va*=(1.-h.y*(1.-mob))*mix(1.,(1.-cache(h,phV,pf.x,a,tol,face))*mix(1.,smoothstep(0.,.10,fa),face),ta);}
 if(vb>0.){vec3 h=masque(prB,b,db,tol+.004*db,Nb);vb*=(1.-h.y*(1.-mob))*(1.-cache(h,phW,pf.y,b,tol,face))*mix(1.,smoothstep(0.,.10,fb),face);}
@@ -331,13 +339,13 @@ float wa=(pcA.w*clamp(fa*8./(da*da),.03,1.)+1e-5)*va,wb=(pcB.w*clamp(fb*8./(db*d
 `;
 // le fond : un seul ciel, a l'infini (ciel_commun.py) ; les arbres a leur distance, pris sur les images ; au bord d'un obstacle, l'autre image prend le relais en douceur
 const FOND = `uniform sampler2D ciel;struct Vu{vec3 k;float t,v,s;};
-float env_(samplerCube T,vec3 D,float d,out float y){vec3 a=normalize(cross(D,vec3(.001,0.,1.))),b=cross(D,a);d=min(d*.93-.6,60.);vec4 h=textureLod(T,D,0.);y=step(d,dpq(h.ba));float n=0.,c=step(d,dpq(h.rg));for(int i=0;i<${TEL ? 4 : 8};i++){float t=float(i)*2.399963,r=.055*sqrt((float(i)+.5)*${TEL ? '.25' : '.125'});n+=step(d,dpq(textureLod(T,D+(a*cos(t)+b*sin(t))*r,0.).rg));}n*=${TEL ? '.25' : '.125'};return c*(.002*step(.55,n)+smoothstep(.5,1.,n));}
+float env_(samplerCube T,vec3 D,float d,out float y){vec3 a=normalize(cross(D,vec3(.001,0.,1.))),b=cross(D,a);d=min(d*.93-.6,60.);vec4 h=textureLod(T,D,0.);y=step(d,dpq(h.ba));float n=0.,c=step(d,dpq(h.rg));for(int i=0;i<${TEL ? 4 : 8};i++){float t=float(i)*2.399963,r=.055*sqrt((float(i)+.5)*${TEL ? '.25' : '.125'});n+=step(d,dpq(textureLod(T,D+(a*cos(t)+b*sin(t))*r,0.).rg));}n*=${TEL ? '.25' : '.125'};return c*min(1.,.002*step(.55,n)+smoothstep(.5,1.,n));}
 Vu un_(sampler2D P,sampler2D F,samplerCube T,vec3 C,float l,float f,float ta,float p,vec3 q,vec2 o){Vu r=Vu(vec3(0.),1.,0.,0.);if(p<=0.)return r;vec3 a=q-C;float d=length(a),y;a/=d;float v=env_(T,a,d,y);r.v=y*mix(1.,v,ta)*p;r.s=r.v>0.?p:0.;r.k=tire(P,a,l,o);if(f>.5)r.t=vert_(F,a,.10,.36);return r;}
 vec3 ciel_(vec3 D){return textureLod(ciel,vec2(.5+atan(D.x,D.y)*.15915494,.5+clamp(asin(clamp(D.z,-1.,1.))*.31830989,.002,.4995)),0.).rgb;}
 float arbre_(vec3 e){return textureLod(ciel,vec2(.5+atan(e.x,e.y)*.15915494,(clamp(asin(clamp(e.z,-1.,1.)),-.118,.775)+.12)*.5555556),0.).r;}
 Vu pres_(sampler2D P,sampler2D F,samplerCube T,vec3 C,float l,float f,vec3 q){Vu r=Vu(vec3(0.),1.,0.,0.);vec3 a=q-C;float d=length(a);a/=d;d=min(d*.93-.6,60.);for(int i=0;i<${TEL ? 8 : 10};i++){float t=ec_(i);vec3 e=tz(a,t);if(d<=dpq(textureLod(T,e,0.).rg)&&d<=dpq(textureLod(T,tz(a,t+sign(t)*.006),0.).rg)){r.k=tire(P,e,l,vec2(0.));if(f>.5)r.t=vert_(F,e,.10,.36);r.v=1.-smoothstep(.17,.27,abs(t));return r;}}return r;}
 vec3 fond_(vec3 c,vec3 D,vec3 D0,vec3 q){if(pk.w<.5)return c;vec3 dx=dFdx(D),dy=dFdy(D);float l=.5*log2(max(dot(dx,dx),dot(dy,dy))+1e-12);if(pk.x<=0.&&pk.y<=0.&&pp.x>=1.)return tire(phA,D,max(l+pp.z,0.),fremit(D));
-Vu A=un_(phA,phV,prA,pcA.xyz,max(l+pp.z,0.),pf.x,pk.x,pp.x,q,fremit(D)),B=un_(phB,phW,prB,pcB.xyz,max(l+pp.w,0.),pf.y,1.,pp.y,q,vec2(0.));float w=pcA.w*pcA.w*pcA.w,u=pcB.w*pcB.w*pcB.w,g=(w+1e-6)/(w+u+1e-6),a=A.v*(1.-(1.-g)*B.v),b=B.v*(1.-g*A.v),m=a+b,h=smoothstep(-.01,.015,D0.z);
+Vu A=un_(phA,phV,prA,pcA.xyz,max(l+pp.z,0.),pf.x,pk.x,pp.x,q,fremit(D)),B=un_(phB,phW,prB,pcB.xyz,max(l+pp.w,0.),pf.y,1.,pp.y,q,vec2(0.));float w=pow(pcA.w,9.),u=pow(pcB.w,9.),g=(w+1e-6)/(w+u+1e-6),a=max(0.,A.v*(1.-(1.-g)*B.v)),b=max(0.,B.v*(1.-g*A.v)),m=a+b,h=smoothstep(-.01,.015,D0.z);
 vec3 S=ciel_(D0),n=mix(c,mix(S,c,arbre_(normalize(q-vec3(6.3,-5.5,1.6)))),h);if(max(A.s,B.s)<.98){Vu P=Vu(vec3(0.),0.,0.,0.);if(pp.x>0.)P=pres_(phA,phV,prA,pcA.xyz,max(l+pp.z,0.),pf.x,q);if(P.v<=0.&&pp.y>0.)P=pres_(phB,phW,prB,pcB.xyz,max(l+pp.w,0.),pf.y,q);n=mix(n,mix(mix(P.k,S,h),P.k,P.t),P.v);}if(m<1e-6)return n;float ka=a*max(A.t,.001),kb=b*max(B.t,.001);vec3 k=(A.k*ka+B.k*kb)/(ka+kb);return mix(n,mix(mix(k,S,h),k,(A.t*a+B.t*b)/m),max(A.s,B.s));}
 `;
 const M = {}, N = {}, ANIM = {};
@@ -368,7 +376,7 @@ if(k==1.)c=ext*L+y*(.004+.14*f);else if(k==2.)c=inte*L+y*(.004+.12*f);else if(k=
 if(np>.5&&k==3.&&p.z<.08&&p.y>8.4&&p.y<9.2&&N.z>.7)c=ext*L*.75+y*.012;vec3 F=agx(c),q1=q_;float mb=step(.003,distance(p,q_));if(np<.5){F=vraie(F,vec3(1.),q1,mb,.02,1.,vec2(0.));if(k==2.)F*=1.-.45*noir*(1.-nuit);}else F=ombre_(F,nuit);gl_FragColor=vec4(F,1.);}` }); };
 for (const g of [...REGLES, ...LISSES]) simple(g, ['murs', 'murs_h', 'portes_int', 'sol_sej', 'sol_ch', 'sol_h'].includes(g) || g.startsWith('m_'));
 for (const g of PROD) produit(g, g); produit('fenfixes', 'cuis'); produit('garage', null); for (let i = 0; i < 7; i++) produit('porte' + i, 'entree'); produit('volets', null);
-const plM = new T.ShaderMaterial({ side: T.DoubleSide, uniforms: { coupe: U.coupe, vent: U.vent, nuit: U.nuit, ferme: U.ferme, fermeh: U.fermeh, ...VR }, vertexShader: 'attribute vec3 teinte;attribute float feuille;uniform vec3 vent;uniform vec4 pk;varying vec3 c,q_;varying float z;void main(){c=teinte;z=position.z;q_=position;vec3 q=position;float o=min(1.,step(q.y,-.05)+step(9.05,q.y)+step(q.x,-.1)+step(21.2,q.x)),h=max(0.,q.z-(q.z>3.3&&q.y<0.?3.5:-.1)),a=.034*h/(1.+.35*h)*feuille*o*vent.z*(.45+.55*vent.y)*(pk.w<.5?1.:pk.x);q+=a*vec3(vec2(.30,.17)*(.5+.5*sin(vent.x*1.3+q.x*.35+q.y*.5))+.42*vec2(sin(vent.x*2.1+q.x*2.6+q.y+q.z*1.9),cos(vent.x*1.7+q.y*2.9-q.x*1.3))+.30*vec2(sin(vent.x*5.3+dot(position,vec3(9.,13.,17.))),cos(vent.x*4.7+dot(position,vec3(14.,8.,11.)))),.22*sin(vent.x*4.1+dot(position,vec3(12.,10.,15.))));gl_Position=projectionMatrix*modelViewMatrix*vec4(q,1.);}', fragmentShader: PIECE + VRAI + 'uniform float coupe,nuit;varying vec3 c,q_;varying float z;void main(){if(z>coupe)discard;bool d=q_.y>0.&&(q_.z>3.2?q_.x>2.&&q_.x<12.:q_.z<3.&&q_.y<8.8&&(q_.x>0.&&q_.x<9.1||q_.x>9.1&&q_.x<14.2&&q_.y>5.2));gl_FragColor=vec4(eteint(vraie(c,vec3(1.),q_,0.,.22,0.,vec2(0.)),d?sombre(q_)*(1.-nuit):0.),1.);}' });
+const plM = new T.ShaderMaterial({ side: T.DoubleSide, uniforms: { coupe: U.coupe, vent: U.vent, nuit: U.nuit, ferme: U.ferme, fermeh: U.fermeh, ...VR }, vertexShader: 'attribute vec3 teinte;attribute float feuille;uniform vec3 vent;uniform vec4 pk;varying vec3 c,q_;varying float z;void main(){c=teinte;z=position.z;q_=position;vec3 q=position;float o=min(1.,step(q.y,-.05)+step(9.05,q.y)+step(q.x,-.1)+step(21.2,q.x)),h=max(0.,q.z-(q.z>3.3&&q.y<0.?3.5:-.1)),a=.034*h/(1.+.35*h)*feuille*o*vent.z*(.45+.55*vent.y)*(pk.w<.5?1.:0.);q+=a*vec3(vec2(.30,.17)*(.5+.5*sin(vent.x*1.3+q.x*.35+q.y*.5))+.42*vec2(sin(vent.x*2.1+q.x*2.6+q.y+q.z*1.9),cos(vent.x*1.7+q.y*2.9-q.x*1.3))+.30*vec2(sin(vent.x*5.3+dot(position,vec3(9.,13.,17.))),cos(vent.x*4.7+dot(position,vec3(14.,8.,11.)))),.22*sin(vent.x*4.1+dot(position,vec3(12.,10.,15.))));gl_Position=projectionMatrix*modelViewMatrix*vec4(q,1.);}', fragmentShader: PIECE + VRAI + 'uniform float coupe,nuit;varying vec3 c,q_;varying float z;void main(){if(z>coupe)discard;bool d=q_.y>0.&&(q_.z>3.2?q_.x>2.&&q_.x<12.:q_.z<3.&&q_.y<8.8&&(q_.x>0.&&q_.x<9.1||q_.x>9.1&&q_.x<14.2&&q_.y>5.2));gl_FragColor=vec4(eteint(vraie(c,vec3(1.),q_,0.,.22,0.,vec2(0.)),d?sombre(q_)*(1.-nuit):0.),1.);}' });
 const maille = {}, VOL = [], MPV = M.pan.clone(); MPV.uniforms = { ...M.pan.uniforms, ouv: { value: 0 } };      // le vantail de service a son propre éclairage : il s'ouvre seul
 for (const [n, d] of Object.entries(D.groupes)) {
   const G = geo(d); let mat = n === 'plantes' ? plM : M[d.atlas || n], par = d.noeud ? N[d.noeud].g : S;
@@ -398,7 +406,7 @@ plan(-10.9, 39.9, -19.9, 38.9, -.1145, new T.ShaderMaterial({ side: T.DoubleSide
 // vue Plan seulement : l'herbe continue derriere les haies, quelle que soit la forme de l'ecran
 plan(-70., 100., -90., 110., -.25, new T.ShaderMaterial({ side: T.DoubleSide, uniforms: { gazon2: U.gazon2, studio: U.studio }, vertexShader: 'varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}', fragmentShader: 'uniform sampler2D gazon2;uniform float studio;varying vec3 p;void main(){if(studio<1.5)discard;vec2 k=vec2(7.5,17.),a=mod(p.xy,2.*k);a=k-abs(a-k);gl_FragColor=vec4(texture2D(gazon2,(vec2(26.,-3.)+a-vec2(-11.,-20.))/vec2(51.,59.)).rgb*.93,1.);}' }));
 const dome = new T.Mesh(new T.SphereGeometry(200, 24, 16), new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, uniforms: { jardin: U.jardin, ciel: U.ciel, studio: U.studio, vent: U.vent, ...VR }, vertexShader: 'varying vec3 d;void main(){d=position;vec4 q=projectionMatrix*vec4(mat3(viewMatrix)*position,1.);gl_Position=q.xyww;}',
-  fragmentShader: ENV + VRAI + FOND + 'uniform float studio;uniform vec3 vent;varying vec3 d;vec3 loin_(vec3 o,vec3 D){vec3 k=max((vec3(-10.3,-19.2,0.)-o)/D,(vec3(39.,38.,0.)-o)/D);float t=max(.5,min(D.x==0.?1e5:k.x,D.y==0.?1e5:k.y));return o+D*min(t,3000.);}void main(){vec3 D=normalize(d),D0=D;float w=(pk.w<.5?1.:pk.x)*smoothstep(.05,.16,D.z)*(1.-smoothstep(.34,.55,D.z))*vent.z*(.5+.5*vent.y),A=atan(D.x,D.y);D.x+=w*.0024*sin(vent.x*1.5+A*31.+D.z*9.);D.y+=w*.0024*cos(vent.x*1.3+A*27.+D.z*8.);D.z+=w*.0010*sin(vent.x*2.3+A*53.);if(studio>.5){gl_FragColor=vec4(mix(vec3(.082,.149,.18),vec3(.17,.26,.30),smoothstep(-1.,.5,D.z)),1.);return;}gl_FragColor=vec4(fond_(dehors(cameraPosition,D),D,D0,loin_(cameraPosition,D)),1.);}' }));
+  fragmentShader: ENV + VRAI + FOND + 'uniform float studio;uniform vec3 vent;varying vec3 d;vec3 loin_(vec3 o,vec3 D){vec3 k=max((vec3(-10.3,-19.2,0.)-o)/D,(vec3(39.,38.,0.)-o)/D);float t=max(.5,min(D.x==0.?1e5:k.x,D.y==0.?1e5:k.y));return o+D*min(t,3000.);}void main(){vec3 D=normalize(d),D0=D;float w=(pk.w<.5?1.:0.)*smoothstep(.05,.16,D.z)*(1.-smoothstep(.34,.55,D.z))*vent.z*(.5+.5*vent.y),A=atan(D.x,D.y);D.x+=w*.0024*sin(vent.x*1.5+A*31.+D.z*9.);D.y+=w*.0024*cos(vent.x*1.3+A*27.+D.z*8.);D.z+=w*.0010*sin(vent.x*2.3+A*53.);if(studio>.5){gl_FragColor=vec4(mix(vec3(.082,.149,.18),vec3(.17,.26,.30),smoothstep(-1.,.5,D.z)),1.);return;}gl_FragColor=vec4(fond_(dehors(cameraPosition,D),D,D0,loin_(cameraPosition,D)),1.);}' }));
 if (maille.toit) {                                                             // la couvertine s'arretait 20 cm entre les deux toits : le dernier morceau est prolongé
   const G = maille.toit.geometry, p = G.attributes.position, u = G.attributes.uv, P2 = [], U2 = [];
   for (let i = 0; i < G.index.count; i += 3) { const t = [0, 1, 2].map(k => G.index.getX(i + k)); if (t.every(j => p.getX(j) > 8.4 && p.getX(j) < 9.4 && p.getY(j) > 8.3 && p.getZ(j) > 3.01)) for (const j of t) { P2.push(9.39 + (p.getX(j) - 8.404) / .992 * .22, p.getY(j), p.getZ(j)); U2.push(u.getX(j), u.getY(j)); } }
@@ -512,7 +520,7 @@ function monter(h, x, y, l) { if (nage || TON.on) auSec(); figer(); haut = h; es
 let lieu = null;
 function va(x, y) { if (nage || TON.on) auSec(); saute = null; lieu = null; etapes = []; de = null; suit = true; vmax = 2.6; zoomer(1); route = chemin(O, { x, y }); but = null; reveil(); }      // librement, pour aller jusqu'a la tondeuse
 function poser() {
-  if (vue === 'marche') { cam.fov = 2 * Math.atan(Math.tan((innerWidth < innerHeight ? 39 : 32) * rad) / zoom) / rad; cam.position.set(O.x, O.y, O.z); cam.up.set(0, 0, 1); const c = Math.cos(O.t); cam.lookAt(O.x + Math.sin(O.l) * c, O.y + Math.cos(O.l) * c, O.z + Math.sin(O.t)); }
+  if (vue === 'marche') { cam.fov = 2 * Math.atan(champ() / zoom) / rad; cam.position.set(O.x, O.y, O.z); cam.up.set(0, 0, 1); const c = Math.cos(O.t); cam.lookAt(O.x + Math.sin(O.l) * c, O.y + Math.cos(O.l) * c, O.z + Math.sin(O.t)); }
   else {
     cam.fov = 32; const C = vue === 'plan' ? [9.6, 1.6, .4] : [8.6, 1.8, 2.2], a = innerWidth / innerHeight, k = Math.max(1, 1.45 / a);
     if (vue === 'plan') { const h = 38 * Math.max(1, 1.5 / a); cam.position.set(C[0], C[1] - .01, h); cam.up.set(0, 1, 0); cam.lookAt(...C); }
@@ -686,13 +694,13 @@ function aller(L, o = {}) {
 }
 // ce qu'on regarde une fois arrivé
 function regard(L, o, la) {
-  if (o.k) { const c = BOITE[o.k].getCenter(V3(0, 0, 0)), d = Math.hypot(c.x - L.x, c.y - L.y), z = zL(L), r = N[o.k].g, q = r.worldToLocal(V3(L.x, L.y, 0)), co = Math.abs(q.y) / Math.max(.1, Math.hypot(q.x - P[o.k].mil.x, q.y)), h = Math.tan((innerWidth < innerHeight ? 39 : 32) * rad);
+  if (o.k) { const c = BOITE[o.k].getCenter(V3(0, 0, 0)), d = Math.hypot(c.x - L.x, c.y - L.y), z = zL(L), r = N[o.k].g, q = r.worldToLocal(V3(L.x, L.y, 0)), co = Math.abs(q.y) / Math.max(.1, Math.hypot(q.x - P[o.k].mil.x, q.y)), h = champ();
     but = { l: Math.atan2(c.x - L.x, c.y - L.y), t: Math.atan2(c.z - z, d) * .8 }; o.z = borne(.74 / Math.max(P[o.k].demi * co / d / (h * innerWidth / innerHeight), (P[o.k].haut - P[o.k].bas) / 2 / d / h), .9, 1.9); arriveZ = o.z; }
   else { arriveZ = 1; but = o.vue || la !== undefined && Math.abs(angle(L.l - la)) < 1.25 ? { l: L.l, t: L.t } : la === undefined ? null : { l: la, t: -.05 }; } reveil();
 }
-let arriveZ = 1; const avantGout = L => { if (PH.liste.has(CLE(L))) fichier(CLE(L) + '_m').catch(() => {}); };
+let arriveZ = 1; const avantGout = L => { if (PH.liste.has(CLE(L))) fichier(CLE(L) + (petit || navigator.connection?.saveData ? '_m' : '')).catch(() => {}); };
 async function teleporter(L, o) {
-  const n = essai_; route = []; etapes = []; await Promise.race([photo(L), new Promise(r => setTimeout(r, 1600))]); if (n !== essai_) return;
+  const n = essai_; route = []; etapes = []; await Promise.race([photo(L, !petit && PH.la.has(CLE(L))), new Promise(r => setTimeout(r, 1600))]); if (n !== essai_) return;
   if (vue !== 'marche') { niveauG = null; placer(L, o); choisir('marche'); } else { figer(); placer(L, o); } arrive(L);
 }
 function placer(L, o = {}) { haut = L.h; esc = false; vit.x = vit.y = 0; route = []; etapes = []; de = L; Object.assign(O, { x: L.x, y: L.y, z: zL(L), l: L.l, t: L.t }); but = null; if (o.k) { regard(L, o); O.l = but.l; O.t = but.t; but = null; } zoom = 1; zoomV = 1; lieu = null; titre(); reveil(); }
@@ -944,23 +952,32 @@ function clin(k) {
 
 // ---------- les images : moyennes d'abord, en grand quand on s'arrête ----------
 const CLE = (L, e = nuit) => L.k + (e ? '_soir' : '_jour'), zL = L => (L.z ??= 1.58 + auNiveau(L.h, () => solZ(L.x, L.y)));
-const PH = { liste: new Set(), tex: new Map(), vent: new Map(), usage: new Map(), fic: new Map(), cours: new Map(), rate: new Map() };
+const PH = { liste: new Set(), tex: new Map(), vent: new Map(), usage: new Map(), fic: new Map(), la: new Set(), cours: new Map(), rate: new Map() };
 insiste(() => fetch('v2/p/liste.json').then(r => r.json())).then(l => { l.forEach(x => PH.liste.add(x)); reveil(); }).catch(() => {});
-function fichier(f) { let q = PH.fic.get(f); if (!q) { q = insiste(() => fetch('v2/p/' + f + '.webp').then(r => { if (!r.ok) throw f; return r.blob(); })); PH.fic.set(f, q); q.catch(() => PH.fic.delete(f)); if (PH.fic.size > 26) PH.fic.delete(PH.fic.keys().next().value); } return q; }
+function fichier(f) { let q = PH.fic.get(f); if (!q) { q = insiste(() => fetch('v2/p/' + f + '.webp').then(r => { if (!r.ok) throw f; return r.blob(); })); PH.fic.set(f, q); q.then(() => PH.la.add(f), () => PH.fic.delete(f)); if (PH.fic.size > 26) { const v = PH.fic.keys().next().value; PH.fic.delete(v); PH.la.delete(v); } } return q; }
+// une grande image passe à la carte graphique en huit bandes, une par image affichée : d'un seul coup, la marche s'arrêtait un dixième de seconde
+const souffler = () => new Promise(r => { let n = 0; const g = () => { if (!n++) r(); }; requestAnimationFrame(g); setTimeout(g, 45); });
+async function bandes(i) {
+  const w = i.width, h = i.height, k = Math.ceil(h / 8), gl = R.getContext(), x = new T.Texture({ width: w, height: h }); x.isFramebufferTexture = true; x.flipY = false; x.colorSpace = T.NoColorSpace; x.generateMipmaps = false; x.minFilter = T.LinearMipmapLinearFilter; x.wrapS = T.RepeatWrapping; x.needsUpdate = true; x.userData = { l: Math.log2(w / 6.2831853) - .35 };
+  R.initTexture(x); const g = R.properties.get(x).__webglTexture; if (!g) throw 'bandes'; let vite = false; const souffle_ = async () => { if (vite) return; const t = performance.now(); await souffler(); vite = performance.now() - t > 140; };
+  try { for (let y = 0; y < h; y += k) { const b = await createImageBitmap(i, 0, y, w, Math.min(k, h - y)); await souffle_(); R.state.bindTexture(gl.TEXTURE_2D, g); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, y, gl.RGBA, gl.UNSIGNED_BYTE, b); b.close(); }
+    await souffle_(); R.state.bindTexture(gl.TEXTURE_2D, g); gl.generateMipmap(gl.TEXTURE_2D); } catch (e) { x.dispose(); throw e; } i.close(); return x;
+}
 async function image(f, mip) {
   const b = await fichier(f); let i = null, droit = false; try { i = await createImageBitmap(b, { imageOrientation: 'flipY', premultiplyAlpha: 'none', colorSpaceConversion: 'none' }); droit = true; } catch (e) { const u = URL.createObjectURL(b); i = new Image(); i.src = u; await i.decode(); URL.revokeObjectURL(u); }
+  if (droit && mip && !petit && i.width > 4096) { const x = await bandes(i).catch(() => null); if (x) return x; }
   const x = new T.Texture(i); x.flipY = !droit; x.colorSpace = T.NoColorSpace; x.generateMipmaps = !!mip; x.minFilter = mip ? T.LinearMipmapLinearFilter : T.LinearFilter; x.wrapS = T.RepeatWrapping; x.needsUpdate = true; x.userData = { l: Math.log2(i.width / 6.2831853) - .35 }; x.onUpdate = () => { i.close?.(); }; return x;
 }
 function photo(L, grand, e = nuit) {
   const c = CLE(L, e), k = c + (grand ? '' : '_m'), t = performance.now(); PH.usage.set(k, t); if (!PH.liste.has(c) || PH.tex.has(k) || t - (PH.rate.get(k) ?? -1e9) < 8000) return Promise.resolve(); if (PH.cours.has(k)) return PH.cours.get(k);
   const q = (async () => {
     try { const [x, f] = await Promise.all([image(k, true), PH.vent.has(L.k) ? null : image(L.k + '_vent').catch(() => null)]); if (f) { PH.vent.set(L.k, f); if (PH.vent.size > 5) for (const [a, b] of PH.vent) if (a !== L.k && !vrai.F_.some(f => f.L?.k === a)) { b.dispose(); PH.vent.delete(a); break; } } PH.tex.set(k, x);
-      const pris = new Set(vrai.F_.map(f => f.x)), v = [...PH.tex.keys()].filter(q => q !== k && !pris.has(PH.tex.get(q))).sort((a, b) => PH.usage.get(a) - PH.usage.get(b)); while (v.length > (TEL ? 1 : 3)) { const q = v.shift(); PH.tex.get(q).dispose(); PH.tex.delete(q); } } catch (x) { PH.rate.set(k, performance.now()); }
+      const pris = new Set(vrai.F_.map(f => f.x)), v = [...PH.tex.keys()].filter(q => q !== k && !pris.has(PH.tex.get(q))).sort((a, b) => PH.usage.get(a) - PH.usage.get(b)); while (v.length > (TEL ? 1 : 2)) { const q = v.shift(); PH.tex.get(q).dispose(); PH.tex.delete(q); } } catch (x) { PH.rate.set(k, performance.now()); }
     PH.cours.delete(k); reveil(); })(); PH.cours.set(k, q); return q;
 }
 // ---------- quelles images servent, et où en est chacune ----------
 const vrai = (() => {
-  const F_ = SONDES.map(rt => ({ rt, L: null, cle: '', x: null, p: 0, face: 6, sig: '' })), SP = new T.Scene(), SM = new T.Scene(), MOB = [], v3 = V3(0, 0, 0); let ax = 0, ay = 0, az = 0, CC = null, pret = false, repos = 0; SP.matrixAutoUpdate = SM.matrixAutoUpdate = false;
+  const F_ = SONDES.map(rt => ({ rt, L: null, cle: '', x: null, p: 0, face: 6, sig: '' })), SP = new T.Scene(), SM = new T.Scene(), MOB = [], v3 = V3(0, 0, 0); let ax = 0, ay = 0, az = 0, CC = null, pret = false, repos = 0, souffle = 0; SP.matrixAutoUpdate = SM.matrixAutoUpdate = false;
   const matD = new T.ShaderMaterial({ side: T.DoubleSide, blending: T.NoBlending, vertexShader: 'varying vec3 p;void main(){vec4 w=modelMatrix*vec4(position,1.);p=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}', fragmentShader: 'varying vec3 p;void main(){float v=min(distance(p,cameraPosition)/80.,.99998)*255.;gl_FragColor=vec4(floor(v)/255.,fract(v),floor(v)/255.,fract(v));}' });
   // tout fermé, comme sur les images : on note où est chaque point de chaque pièce
   function prepare() {
@@ -1000,15 +1017,16 @@ const vrai = (() => {
     for (const f of F_) if (f.L && manque.length && !V_.includes(f.L)) { f.p = saut ? 0 : vers(f.p, 0, dt / .2); encore = 12; if (!f.p) f.L = f.x = null; }
     for (const L of manque) { const f = F_.find(f => !f.L); if (f) Object.assign(f, { L, cle: '', x: null, p: 0, face: 0, sig: '', c: V3(L.x, L.y, zL(L)) }); }
     for (const f of F_) if (f.L) {
-      const c = CLE(f.L); let vite = saut; if (f.cle !== c) { vite = vite || !!f.cle; f.cle = c; f.p = 0; } f.x = PH.tex.get(c) || PH.tex.get(c + '_m') || null; if (f.x) PH.usage.set(PH.tex.get(c) ? c : c + '_m', performance.now()); else photo(f.L);
+      const c = CLE(f.L); let vite = saut; if (f.cle !== c) { vite = vite || !!f.cle; f.cle = c; f.p = 0; } f.x = PH.tex.get(c) || PH.tex.get(c + '_m') || null; if (f.x) PH.usage.set(PH.tex.get(c) ? c : c + '_m', performance.now()); else photo(f.L, !petit && PH.la.has(c));
       if (f.face < 6) { const n = saut ? 6 : TEL ? 1 : 3; sonde(f, 0, f.face, n); f.face += n; encore = 12; } if (f.face >= 6 && f.sig !== s) { sonde(f, 1, 0, 6); f.sig = s; }
       if (f.x && f.face >= 6 && f.p < 1) { f.p = vite ? 1 : vers(f.p, 1, dt / .3); encore = 12; } if (!f.x) f.p = 0;
     }
     const d = f => f.L ? d3(f.L) : 1e3, [a, b] = F_[0].L && (!F_[1].L || !F_[1].p || F_[0].p && d(F_[0]) <= d(F_[1])) ? F_ : [F_[1], F_[0]], da = d(a), db = d(b), k = b.p && b.L ? lisse_(.12, .88, da / (da + db)) : 0, sA = lisse_(.012, .09, da), v = U.vent.value;
     VR.phA.value = a.x || RIEN; VR.phB.value = b.x || RIEN; VR.phV.value = PH.vent.get(a.L?.k) || RIEN; VR.phW.value = PH.vent.get(b.L?.k) || RIEN; VR.pf.value.set(VR.phV.value !== RIEN && vertes(a) ? 1 : 0, VR.phW.value !== RIEN && vertes(b) ? 1 : 0); VR.prA.value = a.rt.texture; VR.prB.value = b.rt.texture; if (a.L) VR.pcA.value.set(a.c.x, a.c.y, a.c.z, 1 - k); if (b.L) VR.pcB.value.set(b.c.x, b.c.y, b.c.z, k);
-    const bouge_ = s.includes('1'); VR.pk.value.set(sA, bouge_ ? 1 : 0, BORD, a.x && a.p || b.x && b.p ? 1 : 0); VR.pp.value.set(a.x ? ez(a.p) : 0, b.x && (sA || bouge_ || a.p < 1) ? ez(b.p) : 0, a.x?.userData.l || 0, b.x?.userData.l || 0); VR.pw.value.set(v.x, v.y, v.z * (1 - sA), U.temps.value);
-    // arrêté depuis un moment : la grande image, plus fine
-    repos = da < .02 && !route.length ? repos + dt : 0; if (!petit && !PH.leger && a.L && a.p === 1 && !PH.tex.has(a.cle)) { if (repos > .5 || DOUX) photo(a.L, true); else encore = 12; }
+    const bouge_ = s.includes('1'); VR.pk.value.set(sA, bouge_ ? 1 : 0, BORD, a.x && a.p || b.x && b.p ? 1 : 0); VR.pp.value.set(a.x ? ez(a.p) : 0, b.x && (sA || bouge_ || a.p < 1) ? ez(b.p) : 0, a.x?.userData.l || 0, b.x?.userData.l || 0); VR.pn.value = .16 * (petit || RYTHME.lent ? 1 - sA : 1); souffle = Math.min(1 - sA, vers(souffle, RYTHME.lent ? 0 : 1, dt / 1.8)); VR.pw.value.set(v.x, v.y, v.z * souffle * souffle * (3 - 2 * souffle), U.temps.value);
+    // en chemin : la grande image de l'arrivée se charge déjà ; à l'arrêt : celle d'ici
+    if (!petit && !PH.leger && etapes.length) { const L = etapes[etapes.length - 1]; if (dispo(L) && !PH.cours.has(CLE(L) + '_m')) photo(L, true); }
+    repos = da < .02 && !route.length ? repos + dt : 0; if (!petit && !PH.leger && a.L && a.p === 1 && !PH.tex.has(a.cle)) { if (repos > .15 || DOUX) photo(a.L, true); else encore = 12; }
   }
   return { prepare, tour, F_, MOB, SP, SM, sonde, get pret() { return pret; } };
 })();
@@ -1094,16 +1112,16 @@ gl_Position=projectionMatrix*viewMatrix*vec4(vec3(q+o,${ZH}+(.135+.055*g.w)*h)+(
     fragmentShader: AGX + ENV + `uniform float nuit,soleil,phare;varying vec3 n,p,q,b;varying float a;flat varying float k;
 float h3(vec3 x){x=fract(x*.3183099+.1);x*=17.;return fract(x.x*x.y*x.z*(x.x+x.y+x.z));}
 float br(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}
-void main(){vec3 N=normalize(n),V=normalize(cameraPosition-p),S=vec3(${S_}),B=b;if(dot(N,V)<0.)N=-N;int c=int(k+.5);float z=p.z-(${ZH}),n1=br(q*7.),n2=br(q*31.),n3=br(q*120.),F0=.04,lus=.25,ex=30.;
-if(c==1){B*=vec3(.74,.80,.85);B=mix(B,B*1.30+vec3(.026,.012,.009),n1*.42);float ec=smoothstep(.735,.775,br(q*105.)*.58+br(q*26.)*.42);B=mix(B,vec3(.085,.040,.024),ec*.85);F0=mix(.045,.02,ec);lus=mix(.85,.12,ec)*(.55+.45*n1);ex=150.;}
+void main(){vec3 N=normalize(n),V=normalize(cameraPosition-p),S=vec3(${S_}),B=b;if(dot(N,V)<0.)N=-N;int c=int(k+.5);float z=p.z-(${ZH}),px=length(fwidth(q)),fin=1.-smoothstep(.0016,.0042,px),n1=br(q*7.),n2=mix(.5,br(q*31.),1.-smoothstep(.006,.014,px)),n3=mix(.5,br(q*120.),fin),F0=.04,lus=.25,ex=30.;
+if(c==1){B*=vec3(.74,.80,.85);B=mix(B,B*1.30+vec3(.026,.012,.009),n1*.42);float ec=fin*smoothstep(.735-px*8.,.775+px*8.,br(q*105.)*.58+br(q*26.)*.42);B=mix(B,vec3(.085,.040,.024),ec*.85);F0=mix(.045,.02,ec);lus=mix(.85,.12,ec)*(.55+.45*n1);ex=150.;}
 else if(c==2){F0=.62;lus=1.;B*=.12;ex=220.;}else if(c==3){B*=.8+.5*n2;lus=.10;ex=12.;}else if(c==5){B*=.72+.42*n1+.20*n3;lus=.22;ex=18.;}
 else if(c==6){float s=smoothstep(.42,.5,abs(fract(q.y*13.5)-.5)*1.02+.02),r=abs(fract(atan(q.x,q.z)*1.1141+.25)-.5),t2=smoothstep(.30,.34,r),y2=smoothstep(.27,.31,abs(fract(q.y*13.5)-.5));B=mix(vec3(.36,.045,.035),vec3(.030,.034,.055),max(t2,y2)*.62);B=mix(B,vec3(.012,.014,.026),t2*y2*.9);float fi=smoothstep(.455,.475,abs(fract(q.y*13.5+.5)-.5))+smoothstep(.462,.478,abs(fract(atan(q.x,q.z)*1.1141+.75)-.5));B=mix(B,vec3(.60,.53,.40),min(fi,1.)*.55);B*=.86+.28*n3;lus=.04;}
 else if(c==7){lus=.7;ex=200.;}else if(c==8){B*=.75+.35*n1+.30*n3;lus=.03;}else if(c==0){B*=.85+.4*n2;lus=.30;ex=26.;}
 float po=smoothstep(.42,.02,z)*(.35+.65*n1)*.62+smoothstep(.62,.9,N.z)*smoothstep(.45,.75,n1)*.16;if(c==4||c==7)po*=.2;if(c==5||c==6)po*=.4;B=mix(B,vec3(.155,.128,.070),po);lus*=1.-.8*po;
-if(z<.60&&c!=4&&c!=6)B=mix(B,vec3(.075,.125,.022),smoothstep(.71,.76,br(q*vec3(95.,60.,95.)))*smoothstep(.25,.8,N.z)*.9);
+if(z<.60&&c!=4&&c!=6)B=mix(B,vec3(.075,.125,.022),fin*smoothstep(.71,.76,br(q*vec3(95.,60.,95.)))*smoothstep(.25,.8,N.z)*.9);
 vec3 ciel=mix(vec3(.42,.52,.72),vec3(.25,.275,.37),nuit),bas=mix(vec3(.13,.16,.055),vec3(.055,.072,.040),nuit);ciel*=mix(.62,1.,max(soleil,nuit));bas*=mix(.45,1.,max(soleil,nuit));
 float A=a*(.38+.62*a),nl=max(0.,dot(N,S)),om=smoothstep(.16,.55,a);vec3 E=mix(bas,ciel,.5+.5*N.z)*A+vec3(1.85,1.55,1.16)*nl*om*soleil*(1.-nuit);vec3 col=B*E;
-vec3 r=reflect(-V,N),e=pow(dehors(p,r),vec3(2.2))*mix(1.35,1.5,nuit);float f=F0+(1.-F0)*pow(1.-max(0.,dot(N,V)),5.);col+=e*f*lus*mix(.25,1.,A);
+vec3 r=reflect(-V,N),rx=clamp(dFdx(r)*.3,-.12,.12),ry=clamp(dFdy(r)*.3,-.12,.12),e=pow((dehors(p,r+rx+ry)+dehors(p,r-rx-ry)+dehors(p,r+rx-ry)+dehors(p,r-rx+ry))*.25,vec3(2.2))*mix(1.35,1.5,nuit);float f=F0+(1.-F0)*pow(1.-max(0.,dot(N,V)),5.);col+=e*f*lus*mix(.25,1.,A);
 col+=vec3(2.6,2.2,1.7)*pow(max(0.,dot(N,normalize(V+S))),ex)*lus*soleil*om*(1.-nuit)*(c==2?2.2:.55);
 if(c==4)col=mix(vec3(.30,.31,.30)*E+e*.35,vec3(5.,4.2,2.9)*(.55+.6*br(q*60.)),phare*nuit);
 if(c==7)col+=B*vec3(.55,.42,.24)*phare*nuit;
@@ -1186,12 +1204,14 @@ gl_FragColor=vec4(agx(col*mix(1.,1.18,nuit)),1.);}` });
   charge_().catch(e => console.warn('tondeuse', e)); return t;
 })();
 // ---------- boucle : on ne dessine que si quelque chose bouge ----------
-const VENT = { vu: 0, pas(dt, t) { const s = t / 1000, f = .5 + .3 * Math.sin(s * .31) + .2 * Math.sin(s * .83 + 1.2), v = U.vent.value; v.x += dt * (.7 + .6 * f); v.y = f; }, actif(t) { return !DOUX && vue === 'marche' && entre && !document.hidden && t - this.vu < 90000 && !$('pub'); } };      // sans y toucher pendant une minute et demie, l'image se repose
+const VENT = { vu: 0, pas(dt, t) { const s = t / 1000, f = .5 + .3 * Math.sin(s * .31) + .2 * Math.sin(s * .83 + 1.2), v = U.vent.value; v.x += dt * (.7 + .6 * f); v.y = f; }, actif(t) { return !DOUX && vue === 'marche' && entre && !document.hidden && t - this.vu < 90000 && !RYTHME.lent && !$('pub'); } };
+// moins de 18 images par seconde en marchant : à l'arrêt rien ne bouge, l'image reste fixe et nette (un vent saccadé se voit comme un défaut)
+const RYTHME = { m: 16, n: 0, lent: false, suivi: false, note(ms) { if (!this.suivi || ms > 400) return; this.m += (ms - this.m) * .07; if (++this.n > 15) this.lent = this.m > (this.lent ? 38 : 55); } };      // sans y toucher pendant une minute et demie, l'image se repose
 let encore = 0, pas = 0; const reveil = () => { VENT.vu = performance.now(); encore = 12; if (!pas) { pas = 1; dernier = performance.now(); requestAnimationFrame(tour); } };
 function taille() { const w = innerWidth, h = innerHeight; R.setSize(w, h, false); cam.aspect = w / h; reveil(); } addEventListener('resize', taille);
 function devant(p) { for (const s of SEUILS) if (s.g && (s.h || 0) === haut && !passe(s)) { const n = Math.max(1, Math.ceil(Math.hypot(p.x - O.x, p.y - O.y) / .1)); for (let i = 0; i <= Math.min(n, 14); i++) if (dans(s.z, O.x + (p.x - O.x) * i / n, O.y + (p.y - O.y) * i / n)) return s; } return null; }
 function tour(t) {
-  const dt = Math.max(0, Math.min(.05, (t - dernier) / 1000)); dernier = t; U.temps.value += dt; VENT.pas(dt, t); if (anime(dt)) encore = 12;
+  const dt = Math.max(0, Math.min(.05, (t - dernier) / 1000)); RYTHME.note(t - dernier); dernier = t; U.temps.value += dt; VENT.pas(dt, t); if (anime(dt)) encore = 12;
   if (zoom !== zoomV) { zoom += (zoomV - zoom) * Math.min(1, dt * 4.5); if (Math.abs(zoom - zoomV) < .002) zoom = zoomV; encore = 12; } const mains = !!(TON.on || nage); if (mains !== tour.mains) document.documentElement.classList.toggle('mains', tour.mains = mains);
   if (TON.on) TON.rouler(dt); else if (vue === 'marche' && nage) nager(dt); else if (vue === 'marche') {
     const av = (touches.has('KeyW') || touches.has('ArrowUp')) - (touches.has('KeyS') || touches.has('ArrowDown')), tourne = (touches.has('KeyD') || touches.has('ArrowRight')) - (touches.has('KeyA') || touches.has('ArrowLeft'));
@@ -1209,7 +1229,7 @@ function tour(t) {
     const kk = Math.min(1, dt * 7); vit.x += (vx - vit.x) * kk; vit.y += (vy - vit.y) * kk; if (Math.abs(vit.x) + Math.abs(vit.y) > .004) { encore = 12; O.x += vit.x * dt; O.y += vit.y * dt; }
     surEscalier(); const z = 1.58 + solZ(O.x, O.y); if (Math.abs(z - O.z) > .001) { O.z += (z - O.z) * Math.min(1, dt * 8); encore = 12; }
   }
-  TON.tour(dt); AMB.marche(); jeu.tour(dt); derriere(); poser(); vrai.tour(dt); R.render(S, cam); mini(); points(t); ronds(dt, t); if (encore-- > 0) requestAnimationFrame(tour); else if (VENT.actif(t)) setTimeout(() => requestAnimationFrame(tour), TEL ? 40 : 26); else pas = 0;
+  TON.tour(dt); AMB.marche(); jeu.tour(dt); derriere(); poser(); vrai.tour(dt); R.render(S, cam); mini(); points(t); ronds(dt, t); RYTHME.suivi = encore > 0; if (encore-- > 0) requestAnimationFrame(tour); else if (VENT.actif(t)) setTimeout(() => requestAnimationFrame(tour), TEL ? 40 : 26); else pas = 0;
 }
 for (const k of Object.keys(P)) { P[k].ext0 = P[k].ext; P[k].int0 = P[k].int; teinter(k); }
 habiller(); garage(); vrai.prepare(); choisir('marche', true); presse(); taille(); anime(0); titre(); photo(LK.entree); R.compile(S, cam); poser(); R.render(S, cam);
