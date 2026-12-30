@@ -17,16 +17,7 @@
 <link rel="stylesheet" href="style.css?v=e75a46b0">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "HomeAndConstructionBusiness", "@id": "https://www.sl-distribution.fr/#entreprise", "name": "Sébastien Loyez — Menuiseries extérieures", "legalName": "SEBASTIEN LOYEZ DISTRIBUTION", "url": "https://www.sl-distribution.fr/", "image": "https://www.sl-distribution.fr/photos/hero.jpg", "telephone": "+33665364516", "email": "sebastien@sl-distribution.fr", "description": "Menuiseries extérieures sur mesure dans le Cambrésis, le Douaisis, l'Arrageois, le Valenciennois et le Saint-Quentinois : fenêtres, portes, volets, baies, portes de garage sectionnelles et rideaux métalliques, en aluminium et PVC, en fabrication directe usine. Conseil technique, métré et suivi de chantier, en rénovation comme en construction neuve, pour les particuliers, les communes et les professionnels.", "address": {"@type": "PostalAddress", "addressLocality": "Honnecourt-sur-Escaut", "postalCode": "59266", "addressRegion": "Hauts-de-France", "addressCountry": "FR"}, "geo": {"@type": "GeoCoordinates", "latitude": 50.0347, "longitude": 3.2035}, "hasMap": "https://maps.google.com/?cid=7037640612311913390", "areaServed": [{"@type": "City", "name": "Cambrai"}, {"@type": "City", "name": "Caudry"}, {"@type": "City", "name": "Le Cateau-Cambrésis"}, {"@type": "City", "name": "Solesmes"}, {"@type": "City", "name": "Marcoing"}, {"@type": "City", "name": "Masnières"}, {"@type": "City", "name": "Niergnies"}, {"@type": "City", "name": "Avesnes-les-Aubert"}, {"@type": "City", "name": "Iwuy"}, {"@type": "City", "name": "Escaudoeuvres"}, {"@type": "City", "name": "Proville"}, {"@type": "City", "name": "Raillencourt-Sainte-Olle"}, {"@type": "City", "name": "Fontaine-Notre-Dame"}, {"@type": "City", "name": "Walincourt-Selvigny"}, {"@type": "City", "name": "Villers-Outréaux"}, {"@type": "City", "name": "Clary"}, {"@type": "City", "name": "Ligny-en-Cambrésis"}, {"@type": "City", "name": "Carnières"}, {"@type": "City", "name": "Beauvois-en-Cambrésis"}, {"@type": "City", "name": "Honnecourt-sur-Escaut"}, {"@type": "City", "name": "Gouzeaucourt"}, {"@type": "City", "name": "Péronne"}, {"@type": "City", "name": "Douai"}, {"@type": "City", "name": "Valenciennes"}, {"@type": "City", "name": "Saint-Quentin"}, {"@type": "City", "name": "Arras"}], "knowsAbout": ["fenêtres aluminium", "fenêtres PVC", "portes d'entrée", "volets roulants", "portes de garage sectionnelles", "rideaux métalliques", "baies coulissantes", "murs rideaux", "façades vitrées", "grands vitrages sur bâti ancien", "rénovation de menuiseries", "menuiseries pour marchés publics"], "sameAs": ["https://www.linkedin.com/in/sebastien-loyez", "https://www.facebook.com/loyezsebastien", "https://www.instagram.com/sebastien.menuiseries", "https://maps.google.com/?cid=7037640612311913390"], "priceRange": "Devis gratuit"}</script>
 
-<style>/* arrivée sur le site : la fenêtre s'ouvre, on passe à travers */
-#arrivee{position:fixed;inset:0;z-index:9999;overflow:hidden;background:#0f3346;cursor:pointer}
-#arrivee.vitre{background:none}
-#arrivee img,#arrivee canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
-#arrivee p{position:absolute;left:0;right:0;bottom:4.5vh;margin:0;text-align:center;color:#f2e3c6;font-size:15px;letter-spacing:.24em;text-transform:uppercase;transition:opacity .35s}
-#arrivee.part p,#arrivee.part button{opacity:0}
-#arrivee button{position:absolute;right:20px;top:18px;font:inherit;font-size:14px;color:#fff;background:rgba(8,26,40,.5);border:1px solid rgba(255,255,255,.4);border-radius:5px;padding:9px 14px;cursor:pointer;transition:opacity .3s}
-html.arrivee,html.arrivee body{overflow:hidden}
-@media(max-width:760px){#arrivee p{font-size:12px;bottom:14vh}}
-</style><link rel="preload" href="police/hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="police/hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="epure.css?v=01f36539-visite">
 <style>/* ouverture : notre maison, cadree entiere */
 .une .golf-scene img,.une .golf-scene video{object-position:50% 35%}
@@ -77,44 +68,7 @@ html.arrivee,html.arrivee body{overflow:hidden}
 </style>
 </head>
 <body>
-<script>/* Vidéo « couleur en haut, masque en bas » recomposée en WebGL : l'ouverture est réellement transparente, le site est derrière.
-   Une fois par visite. Au moindre souci (lecture refusée, réseau lent, pas de WebGL) on entre directement sur le site. */
-(function () {
-  var vu = false, n = navigator.connection; try { vu = sessionStorage.getItem('sl-intro') === '1'; } catch (e) { }
-  if (vu || (n && n.saveData) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  var f = 'video/fenetre-' + (innerWidth / innerHeight < .9 ? 'tel' : 'pc'), h = document.documentElement, b = document.createElement('div'), fini = false, lu = false, gl, garde;
-  b.id = 'arrivee'; b.setAttribute('aria-hidden', 'true');
-  b.innerHTML = '<img src="' + f + '.jpg?v=8e39a262" alt=""><canvas></canvas><p>S\u00e9bastien Loyez \u00b7 Menuiseries</p><button type="button" tabindex="-1">Passer</button>';
-  document.body.insertBefore(b, document.body.firstChild); h.classList.add('arrivee');
-  var c = b.querySelector('canvas'), im = b.querySelector('img'), v = document.createElement('video');
-  function entrer() { if (window.__chantier) { var g = window.__chantier; window.__chantier = null; g(); } }
-  function finir() { if (fini) return; fini = true; clearTimeout(garde); h.classList.remove('arrivee'); entrer(); b.remove(); v.pause(); v.removeAttribute('src'); v.load(); ['wheel', 'touchmove', 'keydown'].forEach(function (e) { removeEventListener(e, passer); }); }
-  function passer(e) { if (e.type === 'keydown' && e.key !== 'Escape' && e.key !== 'Enter' && e.key !== ' ') return; finir(); }
-  window.__arrivee = true; b.addEventListener('click', finir);
-  addEventListener('wheel', passer, { passive: true }); addEventListener('touchmove', passer, { passive: true }); addEventListener('keydown', passer);
-  try {
-    gl = c.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false }); if (!gl) return finir();
-    var p = gl.createProgram(), s = function (t, x) { var o = gl.createShader(t); gl.shaderSource(o, x); gl.compileShader(o); gl.attachShader(p, o); };
-    s(gl.VERTEX_SHADER, 'attribute vec2 a;varying vec2 u;void main(){u=a*.5+.5;gl_Position=vec4(a,0.,1.);}');
-    s(gl.FRAGMENT_SHADER, 'precision highp float;varying vec2 u;uniform sampler2D t;uniform float y;void main(){float v=(1.-u.y);vec3 c=texture2D(t,vec2(u.x,clamp(v,y,1.-y)*.5)).rgb;float m=smoothstep(.05,.95,texture2D(t,vec2(u.x,.5+clamp(v,y,1.-y)*.5)).g);gl_FragColor=vec4(c*m,m);}');
-    gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) return finir(); gl.useProgram(p);
-    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.bindAttribLocation(p, 0, 'a'); gl.vertexAttribPointer(gl.getAttribLocation(p, 'a'), 2, gl.FLOAT, false, 0, 0);
-    gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]].forEach(function (k) { gl.texParameteri(gl.TEXTURE_2D, k[0], k[1]); });
-  } catch (e) { return finir(); }
-  function image() {
-    if (fini) return;
-    if (v.readyState >= 2 && v.currentTime > 0) {
-      if (!lu) { lu = true; clearTimeout(garde); garde = setTimeout(finir, 7000); try { sessionStorage.setItem('sl-intro', '1'); } catch (e) { } c.width = v.videoWidth; c.height = v.videoHeight / 2; gl.viewport(0, 0, c.width, c.height); gl.uniform1f(gl.getUniformLocation(p, 'y'), 1.5 / c.height); }
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, v); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-      if (im) { im.remove(); im = null; b.classList.add('vitre'); }
-      if (v.currentTime > 1.2) b.classList.add('part'); if (v.currentTime > 1.85) entrer();
-    }
-    requestAnimationFrame(image);
-  }
-  v.muted = true; v.playsInline = true; v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.preload = 'auto'; v.addEventListener('ended', finir); v.addEventListener('error', finir);
-  garde = setTimeout(finir, 3500); v.src = f + '.mp4?v=8e39a262'; var j = v.play(); if (j && j.catch) j.catch(finir); image();
-})();
-</script><header class="tete"><a class="marque" href="/">Sébastien Loyez</a><ul><li><a href="realisations.html">Réalisations</a></li><li><a href="produits.html">Menuiseries</a></li><li><a href="visite-3d/">Visite 3D</a></li><li><a href="technique.html">La technique</a></li><li><a href="methode.html">Ma méthode</a></li><li><a href="conseils.html">Conseils</a></li><li><a href="contact.html">Contact</a></li></ul><a class="cta" href="contact.html#devis">Devis gratuit</a><button class="plus" type="button" aria-expanded="false">Menu</button></header><main>
+<header class="tete"><a class="marque" href="/">Sébastien Loyez</a><ul><li><a href="realisations.html">Réalisations</a></li><li><a href="produits.html">Menuiseries</a></li><li><a href="visite-3d/">Visite 3D</a></li><li><a href="technique.html">La technique</a></li><li><a href="methode.html">Ma méthode</a></li><li><a href="conseils.html">Conseils</a></li><li><a href="contact.html">Contact</a></li></ul><a class="cta" href="contact.html#devis">Devis gratuit</a><button class="plus" type="button" aria-expanded="false">Menu</button></header><main>
 <section class="une"><div class="golf-scene" id="golf"><picture><source media="(max-width:760px)" type="image/webp" srcset="photos/maison-tel-760.webp 760w, photos/maison-tel-1140.webp 1140w" sizes="100vw"><source type="image/webp" srcset="photos/maison-1280.webp 1280w, photos/maison-1920.webp 1920w, photos/maison-2560.webp 2560w" sizes="100vw"><img class="fond" src="photos/maison.jpg" alt="Maison contemporaine en image de synth&egrave;se, &agrave; la tomb&eacute;e de la nuit : baies coulissantes, porte-fen&ecirc;tre, baie repliable anthracite et garage attenant"></picture></div><script>/* Lancée dès l'affichage du haut de page, une fois par visite. La photo est dessous : au moindre souci, c'est elle qu'on voit.
    Le film démarre sans le son (les navigateurs l'exigent) ; le bouton le relance avec la petite musique. */
 (function () {
@@ -126,10 +80,10 @@ html.arrivee,html.arrivee body{overflow:hidden}
   function finir() { clearTimeout(t); var w = v; v = null; if (!w) return; w.classList.add('parti'); setTimeout(function () { w.remove(); }, 600); dire('Revoir avec la musique'); }
   function creer(muet) {
     v = document.createElement('video'); v.muted = muet; v.playsInline = true; if (muet) v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('aria-hidden', 'true');
-    v.preload = 'auto'; v.volume = .8; v.poster = f + '.jpg?v=c556f273';
+    v.preload = 'auto'; v.volume = .8; v.poster = f + '.jpg?v=86e6e616';
     v.addEventListener('ended', finir); v.addEventListener('error', finir);
     v.addEventListener('playing', function () { clearTimeout(t); try { sessionStorage.setItem('sl-maison', '1'); } catch (e) { } });
-    b.insertBefore(v, s); v.src = f + '.mp4?v=c556f273';
+    b.insertBefore(v, s); v.src = f + '.mp4?v=86e6e616';
   }
   function partir() {
     if (!v) return;
@@ -144,8 +98,7 @@ html.arrivee,html.arrivee body{overflow:hidden}
   });
   if (vu || (n && n.saveData) || matchMedia('(prefers-reduced-motion: reduce)').matches) { dire(vu ? 'Revoir avec la musique' : 'Voir le film'); return; }
   creer(true); dire('Avec la musique');
-  // la fenêtre d'arrivée (OUVERTURE 3D) lance le chantier au moment où l'on passe au travers
-  if (document.getElementById('arrivee')) window.__chantier = partir; else partir();
+  partir();
 })();
 </script><div class="ombre"></div>
 <div class="dit"><div class="titre"><h1>Du devis à la pose, un seul interlocuteur.</h1><a class="avis" href="realisations.html#avis"><span aria-hidden="true">★★★★★</span> 5,0 sur 5, 11 avis Google</a></div><p class="actions" style="margin:0"><a class="bouton" href="contact.html#devis">Demander un devis</a><a class="joint" href="tel:+33665364516">Appeler</a><a class="fleche" href="realisations.html">Voir les chantiers</a><a class="fleche" href="visite-3d/">Visite 3D</a></p></div></section>
